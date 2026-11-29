@@ -1,31 +1,231 @@
 <!DOCTYPE html>
-<!-- A placeholder from the Home Sales template. Replace this file with your site's first page. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Under construction</title>
-  <!-- An empty icon, so the browser doesn't log an error looking for favicon.ico -->
+  <meta name="description" content="Median home sale prices across college towns, computed from recorded sales.">
+  <title>Home sale prices in college towns</title>
   <link rel="icon" href="data:,">
   <style>
-    :root { color-scheme: light dark; }
-    body {
-      max-width: 40rem;
-      margin: 0 auto;
-      padding: 3rem 1rem;
+    :root {
+      color-scheme: light;
       font-family: system-ui, sans-serif;
+      color: #17251f;
+      background: #f3f5f0;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
       line-height: 1.5;
     }
-    footer { margin-top: 3rem; font-size: 0.875rem; opacity: 0.75; }
+    main {
+      width: min(100% - 2rem, 54rem);
+      margin: 0 auto;
+      padding: 4rem 0 3rem;
+    }
+    .eyebrow {
+      margin: 0 0 0.75rem;
+      color: #436b54;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 13ch;
+      margin: 0;
+      font-size: clamp(2.5rem, 8vw, 4.5rem);
+      letter-spacing: -0.06em;
+      line-height: 1.02;
+    }
+    .intro {
+      max-width: 38rem;
+      margin: 1.25rem 0 2rem;
+      color: #4b5c53;
+      font-size: 1.1rem;
+    }
+    .data-note {
+      margin: 0 0 1.5rem;
+      padding: 1rem 1.25rem;
+      border-left: 4px solid #6f9578;
+      background: #e6ece4;
+      color: #31483a;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid #dce2da;
+      border-radius: 0.75rem;
+      background: #fff;
+      box-shadow: 0 0.5rem 1.5rem rgb(23 37 31 / 5%);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th, td { padding: 0.85rem 1.1rem; }
+    th {
+      color: #526259;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    tbody tr { border-top: 1px solid #edf0eb; }
+    td:last-child, th:last-child { text-align: right; }
+    td:nth-child(2), th:nth-child(2) { text-align: right; }
+    td:nth-child(2) { font-variant-numeric: tabular-nums; font-weight: 650; }
+    td:last-child { color: #657269; font-variant-numeric: tabular-nums; }
+    footer {
+      margin-top: 2rem;
+      color: #657269;
+      font-size: 0.85rem;
+    }
+    footer p { margin: 0.4rem 0; }
+    @media (max-width: 35rem) {
+      main { padding-top: 2.5rem; }
+      th, td { padding: 0.75rem 0.65rem; }
+      th { font-size: 0.7rem; }
+    }
   </style>
 </head>
 <body>
   <main>
-    <h1>This site is under construction</h1>
-    <p>It will show findings from the College-town home sales dataset.</p>
+    <p class="eyebrow">College-town home sales</p>
+    <h1>What homes sell for</h1>
+    <p class="intro">Explore the median sale price in each city, using completed home sales from the dataset.</p>
+    <p class="data-note">Sales under $10,000 are excluded from every city median.</p>
+    <p id="status" role="status" aria-live="polite">Loading sale prices…</p>
+    <div class="table-wrap">
+      <table id="prices" hidden>
+        <thead>
+          <tr>
+            <th scope="col">City</th>
+            <th scope="col">Median sale price</th>
+            <th scope="col">Sales included</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <footer>
+      <p>Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
+      <p>Sale prices are as reported by the collection source and have not been independently verified.</p>
+    </footer>
   </main>
-  <footer>
-    <p>Data: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
-  </footer>
+  <script>
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let quoted = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const character = text[i];
+        if (quoted) {
+          if (character === '"' && text[i + 1] === '"') {
+            field += '"';
+            i++;
+          } else if (character === '"') {
+            quoted = false;
+          } else {
+            field += character;
+          }
+        } else if (character === '"') {
+          quoted = true;
+        } else if (character === ",") {
+          row.push(field);
+          field = "";
+        } else if (character === "\n" || character === "\r") {
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = "";
+          if (character === "\r" && text[i + 1] === "\n") i++;
+        } else {
+          field += character;
+        }
+      }
+
+      if (field || row.length) {
+        row.push(field);
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    function median(values) {
+      values.sort((a, b) => a - b);
+      const middle = Math.floor(values.length / 2);
+      return values.length % 2
+        ? values[middle]
+        : (values[middle - 1] + values[middle]) / 2;
+    }
+
+    async function showCityMedians() {
+      const status = document.querySelector("#status");
+      const table = document.querySelector("#prices");
+      try {
+        const response = await fetch("data/college_town_home_sales.csv");
+        if (!response.ok) throw new Error(`Could not load sales data (${response.status}).`);
+
+        const rows = parseCSV(await response.text());
+        const headers = rows.shift();
+        if (headers?.[0]) headers[0] = headers[0].replace(/^\uFEFF/, "");
+        const cityIndex = headers.indexOf("city");
+        const stateIndex = headers.indexOf("state");
+        const priceIndex = headers.indexOf("sale_price");
+        if (cityIndex < 0 || stateIndex < 0 || priceIndex < 0) {
+          throw new Error("The sales data is missing a required column.");
+        }
+
+        const salesByCity = new Map();
+        let includedSales = 0;
+        for (const sale of rows) {
+          const city = sale[cityIndex]?.trim();
+          const state = sale[stateIndex]?.trim();
+          const price = Number(sale[priceIndex]);
+          if (!city || !state || !Number.isFinite(price) || price < 10000) continue;
+
+          const key = `${city}, ${state}`;
+          if (!salesByCity.has(key)) salesByCity.set(key, []);
+          salesByCity.get(key).push(price);
+          includedSales++;
+        }
+
+        const currency = new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency: "USD",
+          maximumFractionDigits: 2
+        });
+        const number = new Intl.NumberFormat("en-US");
+        const body = table.querySelector("tbody");
+        const entries = [...salesByCity.entries()]
+          .sort(([cityA], [cityB]) => cityA.localeCompare(cityB));
+
+        for (const [city, prices] of entries) {
+          const row = document.createElement("tr");
+          const cityCell = document.createElement("td");
+          const medianCell = document.createElement("td");
+          const countCell = document.createElement("td");
+          cityCell.textContent = city;
+          medianCell.textContent = currency.format(median(prices));
+          countCell.textContent = number.format(prices.length);
+          row.append(cityCell, medianCell, countCell);
+          body.append(row);
+        }
+
+        if (!entries.length) throw new Error("No eligible sales were found in the data.");
+        status.textContent = `${number.format(includedSales)} eligible sales across ${number.format(entries.length)} cities.`;
+        table.hidden = false;
+      } catch (error) {
+        status.textContent = `Sale prices could not be displayed: ${error.message}`;
+      }
+    }
+
+    showCityMedians();
+  </script>
 </body>
 </html>
