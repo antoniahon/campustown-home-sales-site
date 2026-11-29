@@ -10,8 +10,6 @@ https://antoniahon.github.io/campustown-home-sales-site/
 
 ## Data notes
 
-_Replace this line. Say which rows you left out and why, and how each figure on the site is defined. "Five things that will bite you" in the description sheet lists the problems to cover._
-
 The site calculates the median sale price for each city using completed home sales from the provided dataset.
 
 * Sales under $10,000 are excluded from the median calculations.
