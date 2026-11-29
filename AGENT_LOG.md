@@ -5,9 +5,45 @@ Add a dated entry each time you work with your AI coding agent, with the newest 
 Copy this outline for each entry:
 
 ```markdown
-## YYYY-MM-DD: What you worked on
+# Agent log
 
-- **Asked:** "Paste your prompt here."
-- **Agent produced:** What it made or changed.
-- **Checked or changed:** How you checked it, and what you fixed.
+**## 2026-11-29: Build median home sale price page**
+
+- **Asked:** "Read AGENTS.md and docs/data_description_sheet.md first. Then replace the placeholder index.html with a page that shows the median sale price for each city, computed from data/college_town_home_sales.csv. Leave out sales under $10,000 and state that rule on the page."
+
+- **Agent produced:** Replaced the placeholder page with a page displaying median sale prices for 18 cities, excluding sales under $10,000. It also displayed qualifying sale counts and a dataset citation.
+
+- **Checked or changed:** Reviewed the page and confirmed the exclusion rule was displayed. The agent reported that the page's calculations matched an independent calculation for all 18 cities.
+
+**## 2026-11-29: Troubleshoot publishing the first agent changes**
+
+- **Asked:** "The changes are complete, and I have reviewed your response. Please create a pull request for these changes targeting the main branch. Do not make any additional code changes."
+
+- **Agent produced:** The agent attempted to publish its changes but received an HTTP 403 error. Its commit was not available on the remote repository.
+
+- **Checked or changed:** Checked the repository and confirmed that the branch and commit were not available remotely. I caught the publishing issue by verifying the repository rather than assuming the agent had successfully pushed its work. I restarted the task in an authorized repository session.
+
+**## 2026-11-29: Reapply the median sale price page task**
+
+- **Asked:** "My previous Copilot session completed the work but failed to push its changes due to an HTTP 403. Its local commit (0677d65 on copilot/median-sale-price-page) was never published and cannot be recovered remotely.
+
+Please redo the original task from scratch in this repository:
+
+Read AGENTS.md and docs/data_description_sheet.md first. Then replace the placeholder index.html with a page that shows the median sale price for each city, computed from data/college_town_home_sales.csv. Leave out sales under $10,000 and state that rule on the page.
+
+Follow the repository instructions and data description sheet. Make only the changes necessary to complete this task. Review the changes when finished, but do not create a pull request and do not merge anything.
+
+Ensure your work is committed to a branch and that the branch is successfully pushed to GitHub. Once the branch is published, stop so I can review the changes and manually create the pull request myself."
+
+- **Agent produced:** Rebuilt the page, calculated median sale prices for 18 cities, excluded sales under $10,000, displayed qualifying sales counts, and cited the dataset. It committed and pushed the work to a branch.
+
+- **Checked or changed:** Reviewed the changes, created and merged the pull request manually, and confirmed the published site reflected the merged changes.
+
+**## 2026-11-29: Round median sale prices to whole dollars**
+
+- **Asked:** "Read AGENTS.md first. Update the median sale prices displayed on the page so they are rounded to the nearest whole dollar, with no decimal places. Keep the underlying median calculations unchanged; only change how the median prices are formatted for display. Do not make any other changes. Commit and push the changes to a new branch, but do not create a pull request or merge anything. I'll review the changes and create the pull request myself."
+
+- **Agent produced:** Updated the displayed median sale prices to whole-dollar formatting without changing the underlying calculations.
+
+- **Checked or changed:** Reviewed the changes, created and merged the pull request manually, and reloaded the live site to verify the update.
 ```
