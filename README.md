@@ -23,7 +23,7 @@ The site calculates the median sale price for each city using completed home sal
 The dataset was collected in March 2026 and is provided by the University of Illinois-Deloitte Foundation Center for Business Emerging Technologies.
 Sale prices are reported by the collection source and have not been independently verified.
 
-## Tools we used
+## Tools I used
 
 GitHub Copilot (coding agent)
 
