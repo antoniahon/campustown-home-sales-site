@@ -2,7 +2,7 @@
 
 ## What this site is for
 
-This site explores median residential home sale prices across 18 college towns using completed home sales from the College-Town Home Sales dataset. It provides a city-by-city comparison of median sale prices to help readers understand local housing markets.
+This site reports two comparisons across the college towns in the College-Town Home Sales dataset: each city's median among valid sale prices, and each city's all-row mean relative to its median.
 
 ## Live site
 
@@ -10,15 +10,15 @@ https://antoniahon.github.io/campustown-home-sales-site/
 
 ## Data notes
 
-The site calculates the median sale price for each city using completed home sales from the provided dataset.
+The page fetches `data/college_town_home_sales.csv` and calculates each result in the browser, grouping each city together with its state.
 
-* Sales under $10,000 are excluded from the median calculations.
+* The first comparison includes sale prices from $10,000 to $5,000,000, inclusive.
 
-* Median sale prices are calculated separately for each city using the qualifying sales.
+* The second comparison uses every row, with no price rule, to calculate each city's mean, median, and mean-above-median percentage.
 
-* The page displays the number of qualifying sales included in each city's median calculation.
+* The first comparison displays the number of qualifying sales included in each city's median.
 
-* Median sale prices are displayed rounded to the nearest whole dollar.
+* Prices are displayed to the nearest dollar, retaining cents when the median falls between whole dollars.
 
 The dataset was collected in March 2026 and is provided by the University of Illinois-Deloitte Foundation Center for Business Emerging Technologies.
 Sale prices are reported by the collection source and have not been independently verified.
