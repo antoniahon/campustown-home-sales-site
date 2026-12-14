@@ -24,6 +24,9 @@
       --track: #edf0eb;
       --bar: #5b8064;
       --bar-highlight: #244b34;
+      --rank-all: #315f85;
+      --rank-valid: #a44c34;
+      --rank-line: #87958a;
       --row-border: #edf0eb;
       --footer: #657269;
       color: var(--text);
@@ -47,6 +50,9 @@
       --track: #354238;
       --bar: #8ebf96;
       --bar-highlight: #b2e0b8;
+      --rank-all: #8ec7f2;
+      --rank-valid: #f0a28e;
+      --rank-line: #87958a;
       --row-border: #354238;
       --footer: #a3b2a7;
       color: var(--text);
@@ -181,6 +187,79 @@
       font-weight: 650;
       white-space: nowrap;
     }
+    .rank-chart-header, .rank-row {
+      display: grid;
+      grid-template-columns: minmax(8rem, 11rem) minmax(5rem, 1fr) 3rem 3rem;
+      align-items: center;
+      gap: 0.7rem;
+    }
+    .rank-chart-header {
+      margin-bottom: 0.5rem;
+      color: var(--caption);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .rank-chart-header span:nth-child(n + 3), .rank-value {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .rank-chart {
+      display: grid;
+      gap: 0.35rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .rank-city {
+      overflow-wrap: anywhere;
+      color: var(--note-text);
+      font-size: 0.85rem;
+    }
+    .rank-track {
+      position: relative;
+      height: 1.5rem;
+      border-radius: 0.3rem;
+      background: var(--track);
+    }
+    .rank-connector {
+      position: absolute;
+      top: 50%;
+      height: 2px;
+      background: var(--rank-line);
+      transform: translateY(-50%);
+    }
+    .rank-marker {
+      position: absolute;
+      z-index: 1;
+      width: 0.6rem;
+      height: 0.6rem;
+      border: 2px solid var(--surface);
+      border-radius: 50%;
+      transform: translateX(-50%);
+    }
+    .rank-marker.all { top: 0.1rem; background: var(--rank-all); }
+    .rank-marker.valid { bottom: 0.1rem; background: var(--rank-valid); }
+    .rank-value {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .rank-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      margin: 0 0 1rem;
+      color: var(--caption);
+      font-size: 0.85rem;
+    }
+    .rank-legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+    .rank-swatch {
+      width: 0.7rem;
+      height: 0.7rem;
+      border-radius: 50%;
+      background: var(--rank-all);
+    }
+    .rank-swatch.valid { background: var(--rank-valid); }
+    #rank-table { min-width: 58rem; }
     .table-wrap {
       overflow-x: auto;
       margin-top: 1rem;
@@ -223,6 +302,13 @@
         gap: 0.45rem;
         font-size: 0.8rem;
       }
+      .rank-chart-header, .rank-row {
+        grid-template-columns: minmax(6.5rem, 8rem) minmax(3rem, 1fr) 2rem 2rem;
+        gap: 0.35rem;
+      }
+      .rank-chart-header { font-size: 0.7rem; }
+      .rank-city, .rank-value { font-size: 0.75rem; }
+      .rank-track { height: 1.4rem; }
       th, td { padding: 0.75rem 0.65rem; }
       th { font-size: 0.7rem; }
     }
@@ -264,6 +350,41 @@
                 <th scope="col">Mean sale price</th>
                 <th scope="col">Median sale price</th>
                 <th scope="col">Mean above median</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+      <section aria-labelledby="q3-title">
+        <p class="eyebrow">Question 3</p>
+        <h2 id="q3-title">How does the city mean-price ranking change when extreme prices are excluded?</h2>
+        <p id="q3-answer" class="answer"></p>
+        <p id="q3-explanation" class="answer"></p>
+        <figure aria-labelledby="q3-chart-caption">
+          <figcaption id="q3-chart-caption">City rank comparison · rank 1 is the highest mean</figcaption>
+          <p class="rank-legend">
+            <span><span class="rank-swatch" aria-hidden="true"></span>All rows</span>
+            <span><span class="rank-swatch valid" aria-hidden="true"></span>Valid prices only</span>
+          </p>
+          <div class="rank-chart-header" aria-hidden="true">
+            <span>City</span>
+            <span id="rank-scale"></span>
+            <span>All</span>
+            <span>Valid</span>
+          </div>
+          <ol id="rank-chart" class="rank-chart"></ol>
+        </figure>
+        <div class="table-wrap">
+          <table id="rank-table">
+            <thead>
+              <tr>
+                <th scope="col">City</th>
+                <th scope="col">All rows mean</th>
+                <th scope="col">All rows rank</th>
+                <th scope="col">Valid-price mean</th>
+                <th scope="col">Valid-price rank</th>
+                <th scope="col">Rank movement</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -384,6 +505,111 @@
       }
     }
 
+    function showQ3(cities) {
+      if (cities.some(city => !city.validPrices.length)) {
+        throw new Error("Every city must have at least one sale in the valid-price range.");
+      }
+
+      const allRanked = cities
+        .map(city => ({
+          city: city.city,
+          mean: city.prices.reduce((sum, price) => sum + price, 0) / city.prices.length
+        }))
+        .sort((a, b) => b.mean - a.mean || a.city.localeCompare(b.city));
+      const validRanked = cities
+        .map(city => ({
+          city: city.city,
+          mean: city.validPrices.reduce((sum, price) => sum + price, 0) / city.validPrices.length
+        }))
+        .sort((a, b) => b.mean - a.mean || a.city.localeCompare(b.city));
+      const validByCity = new Map(validRanked.map((city, index) => [
+        city.city,
+        { ...city, rank: index + 1 }
+      ]));
+      const rankedCities = allRanked.map((city, index) => ({
+        ...city,
+        allRank: index + 1,
+        valid: validByCity.get(city.city)
+      }));
+      const changed = rankedCities.filter(city => city.allRank !== city.valid.rank);
+
+      document.querySelector("#rank-scale").textContent =
+        `Rank scale: 1 (highest) to ${allRanked.length} (lowest)`;
+      document.querySelector("#q3-answer").textContent = changed.length
+        ? `Rank changes: ${changed.map(city => {
+          const movement = city.valid.rank < city.allRank ? "up" : "down";
+          return `${city.city} moved ${movement} ${Math.abs(city.allRank - city.valid.rank)} ${Math.abs(city.allRank - city.valid.rank) === 1 ? "position" : "positions"} (rank ${city.allRank} to ${city.valid.rank})`;
+        }).join("; ")}.`
+        : "No cities change rank when prices outside the valid range are excluded.";
+
+      const excludedLow = cities.reduce((total, city) =>
+        total + city.prices.filter(price => price < 10000).length, 0);
+      const excludedHigh = cities.reduce((total, city) =>
+        total + city.prices.filter(price => price > 5000000).length, 0);
+      document.querySelector("#q3-explanation").textContent =
+        `A mean is sensitive to extreme prices. The all-rows calculation includes ${number.format(excludedLow)} sales below $10,000 and ${number.format(excludedHigh)} above $5,000,000; removing these values affects cities differently because their occurrence and size vary by city.`;
+
+      const chart = document.querySelector("#rank-chart");
+      for (const city of rankedCities) {
+        const item = document.createElement("li");
+        item.className = "rank-row";
+        item.setAttribute("aria-label",
+          `${city.city}: all rows rank ${city.allRank}; valid-price-only rank ${city.valid.rank}`);
+
+        const name = document.createElement("span");
+        name.className = "rank-city";
+        name.textContent = city.city;
+
+        const track = document.createElement("span");
+        track.className = "rank-track";
+        track.setAttribute("aria-hidden", "true");
+        const allPosition = (city.allRank - 1) / (allRanked.length - 1) * 100;
+        const validPosition = (city.valid.rank - 1) / (allRanked.length - 1) * 100;
+        const connector = document.createElement("span");
+        connector.className = "rank-connector";
+        connector.style.left = `${Math.min(allPosition, validPosition)}%`;
+        connector.style.width = `${Math.abs(allPosition - validPosition)}%`;
+
+        const allMarker = document.createElement("span");
+        allMarker.className = "rank-marker all";
+        allMarker.style.left = `${allPosition}%`;
+        const validMarker = document.createElement("span");
+        validMarker.className = "rank-marker valid";
+        validMarker.style.left = `${validPosition}%`;
+        track.append(connector, allMarker, validMarker);
+
+        const allRank = document.createElement("span");
+        allRank.className = "rank-value";
+        allRank.textContent = String(city.allRank);
+        const validRank = document.createElement("span");
+        validRank.className = "rank-value";
+        validRank.textContent = String(city.valid.rank);
+        item.append(name, track, allRank, validRank);
+        chart.append(item);
+      }
+
+      const body = document.querySelector("#rank-table tbody");
+      for (const city of rankedCities) {
+        const row = document.createElement("tr");
+        const movement = city.allRank === city.valid.rank
+          ? "No change"
+          : `${city.valid.rank < city.allRank ? "Up" : "Down"} ${Math.abs(city.allRank - city.valid.rank)} (${city.allRank} to ${city.valid.rank})`;
+        for (const value of [
+          city.city,
+          exactCurrency.format(city.mean),
+          String(city.allRank),
+          exactCurrency.format(city.valid.mean),
+          String(city.valid.rank),
+          movement
+        ]) {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.append(cell);
+        }
+        body.append(row);
+      }
+    }
+
     function showResults(cities) {
       const validSales = cities
         .filter(city => city.validPrices.length)
@@ -443,6 +669,8 @@
         }
         body.append(row);
       }
+
+      showQ3(cities);
 
       document.querySelector("#status").textContent =
         `Analyzed ${number.format(cities.reduce((sum, city) => sum + city.prices.length, 0))} sales across ${number.format(cities.length)} cities.`;
