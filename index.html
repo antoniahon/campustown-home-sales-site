@@ -315,6 +315,66 @@
       white-space: nowrap;
     }
     #q4-table { min-width: 46rem; }
+    .q5-chart-header, .q5-row {
+      display: grid;
+      grid-template-columns: minmax(12rem, 1.3fr) minmax(0, 1fr) minmax(6.5rem, auto);
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .q5-chart-header {
+      margin-bottom: 0.5rem;
+      color: var(--caption);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .q5-chart-header span:last-child { text-align: right; }
+    .q5-chart {
+      display: grid;
+      gap: 0.45rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .q5-campus {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.3rem 0.5rem;
+      overflow-wrap: anywhere;
+      color: var(--note-text);
+      font-size: 0.85rem;
+    }
+    .q5-badge {
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      color: var(--text);
+      background: var(--note-bg);
+      font-size: 0.7rem;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .q5-track {
+      height: 0.8rem;
+      overflow: hidden;
+      border-radius: 99px;
+      background: var(--track);
+    }
+    .q5-bar {
+      display: block;
+      height: 100%;
+      min-width: 2px;
+      border-radius: inherit;
+      background: var(--bar);
+    }
+    .q5-row.slowest .q5-bar { background: var(--bar-highlight); }
+    .q5-row.fastest .q5-bar { background: var(--rank-valid); }
+    .q5-value {
+      text-align: right;
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: 650;
+      white-space: nowrap;
+    }
     .table-wrap {
       overflow-x: auto;
       margin-top: 1rem;
@@ -373,6 +433,13 @@
       }
       .q4-year { display: inline; color: var(--caption); font-size: 0.7rem; }
       .q4-value { font-size: 0.7rem; }
+      .q5-chart-header, .q5-row {
+        grid-template-columns: minmax(7rem, 1fr) minmax(2rem, 1fr) minmax(5rem, auto);
+        gap: 0.4rem;
+      }
+      .q5-chart-header { font-size: 0.7rem; }
+      .q5-campus { font-size: 0.75rem; }
+      .q5-value { font-size: 0.7rem; }
       th, td { padding: 0.75rem 0.65rem; }
       th { font-size: 0.7rem; }
     }
@@ -484,6 +551,21 @@
           </table>
         </div>
       </section>
+      <section aria-labelledby="q5-title">
+        <p class="eyebrow">Question 5</p>
+        <h2 id="q5-title">For each campus area, what is the median days on market?</h2>
+        <p id="q5-answer" class="answer"></p>
+        <p class="answer">Days on market is the number of days from list date to contract date. This uses sales priced from $10,000 to $5,000,000 inclusive, with both dates present and valid.</p>
+        <figure aria-labelledby="q5-chart-caption">
+          <figcaption id="q5-chart-caption">Median days on market by campus area · valid-price sales with both dates</figcaption>
+          <div class="q5-chart-header" aria-hidden="true">
+            <span>Campus area</span>
+            <span>Relative median</span>
+            <span>Median days</span>
+          </div>
+          <ol id="q5-chart" class="q5-chart"></ol>
+        </figure>
+      </section>
     </div>
     <footer>
       <p>Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
@@ -547,6 +629,18 @@
         : (sorted[middle - 1] + sorted[middle]) / 2;
     }
 
+    function decodeHtmlEntities(value) {
+      return value.replace(/&#(x[\da-f]+|\d+);/gi, (entity, code) => {
+        const codePoint = code[0].toLowerCase() === "x"
+          ? Number.parseInt(code.slice(1), 16)
+          : Number.parseInt(code, 10);
+        return Number.isInteger(codePoint) && codePoint <= 0x10ffff
+          && !(codePoint >= 0xd800 && codePoint <= 0xdfff)
+          ? String.fromCodePoint(codePoint)
+          : entity;
+      });
+    }
+
     const currency = new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: "USD",
@@ -567,6 +661,21 @@
 
     function formatMedian(value) {
       return Number.isInteger(value) ? currency.format(value) : exactCurrency.format(value);
+    }
+
+    function formatDays(value) {
+      return `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(value)} days`;
+    }
+
+    function parseISODate(value, rowNumber, columnName) {
+      if (!value) return null;
+      const date = new Date(`${value}T00:00:00Z`);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)
+        || Number.isNaN(date.getTime())
+        || date.toISOString().slice(0, 10) !== value) {
+        throw new Error(`Sales data row ${rowNumber} has an invalid ${columnName}.`);
+      }
+      return date.getTime();
     }
 
     function addChartRows(chart, entries, valueFor, formatValue) {
@@ -807,6 +916,70 @@
       }
     }
 
+    function showQ5(salesByUniversity) {
+      if (salesByUniversity.size !== 11) {
+        throw new Error(`Expected 11 campus areas, found ${salesByUniversity.size}.`);
+      }
+      const campuses = [...salesByUniversity.values()]
+        .map(campus => {
+          if (!campus.daysOnMarket.length) {
+            throw new Error(`${campus.university} has no valid-price sales with both dates.`);
+          }
+          return {
+            university: campus.university,
+            median: median(campus.daysOnMarket)
+          };
+        })
+        .sort((a, b) => b.median - a.median || a.university.localeCompare(b.university));
+      const highestMedian = campuses[0].median;
+      const lowestMedian = campuses[campuses.length - 1].median;
+      const slowest = campuses.filter(campus => campus.median === highestMedian);
+      const fastest = campuses.filter(campus => campus.median === lowestMedian);
+      const allMedians = campuses
+        .map(campus => `${campus.university}: ${formatDays(campus.median)}`)
+        .join("; ");
+
+      document.querySelector("#q5-answer").textContent =
+        `Median days on market by campus area: ${allMedians}. Slowest: ${slowest.map(campus => campus.university).join(", ")} (${formatDays(highestMedian)}). Fastest: ${fastest.map(campus => campus.university).join(", ")} (${formatDays(lowestMedian)}).`;
+
+      const maximumMedian = Math.max(...campuses.map(campus => campus.median));
+      const chart = document.querySelector("#q5-chart");
+      for (const campus of campuses) {
+        const isSlowest = campus.median === highestMedian;
+        const isFastest = campus.median === lowestMedian;
+        const item = document.createElement("li");
+        item.className = `q5-row${isSlowest ? " slowest" : ""}${isFastest ? " fastest" : ""}`;
+        item.setAttribute("aria-label",
+          `${campus.university}: median ${formatDays(campus.median)}${isSlowest ? "; slowest" : ""}${isFastest ? "; fastest" : ""}`);
+
+        const name = document.createElement("span");
+        name.className = "q5-campus";
+        const campusName = document.createElement("span");
+        campusName.textContent = campus.university;
+        name.append(campusName);
+        if (isSlowest || isFastest) {
+          const badge = document.createElement("span");
+          badge.className = "q5-badge";
+          badge.textContent = isSlowest ? "Slowest" : "Fastest";
+          name.append(badge);
+        }
+
+        const track = document.createElement("span");
+        track.className = "q5-track";
+        track.setAttribute("aria-hidden", "true");
+        const bar = document.createElement("span");
+        bar.className = "q5-bar";
+        bar.style.width = `${campus.median / maximumMedian * 100}%`;
+        track.append(bar);
+
+        const label = document.createElement("span");
+        label.className = "q5-value";
+        label.textContent = formatDays(campus.median);
+        item.append(name, track, label);
+        chart.append(item);
+      }
+    }
+
     function showResults(cities) {
       const validSales = cities
         .filter(city => city.validPrices.length)
@@ -888,7 +1061,10 @@
         const priceIndex = headers.indexOf("sale_price");
         const universityIndex = headers.indexOf("university");
         const saleDateIndex = headers.indexOf("sale_date");
-        if (cityIndex < 0 || stateIndex < 0 || priceIndex < 0 || universityIndex < 0 || saleDateIndex < 0) {
+        const listDateIndex = headers.indexOf("list_date");
+        const contractDateIndex = headers.indexOf("contract_date");
+        if (cityIndex < 0 || stateIndex < 0 || priceIndex < 0 || universityIndex < 0
+          || saleDateIndex < 0 || listDateIndex < 0 || contractDateIndex < 0) {
           throw new Error("The sales data is missing a required column.");
         }
 
@@ -911,14 +1087,15 @@
           group.prices.push(price);
           if (price >= 10000 && price <= 5000000) group.validPrices.push(price);
 
-          const university = sale[universityIndex]?.trim();
+          const university = decodeHtmlEntities(sale[universityIndex]?.trim() ?? "");
           if (!university) {
             throw new Error(`Sales data row ${index + 2} has a missing university.`);
           }
           if (!salesByUniversity.has(university)) {
             salesByUniversity.set(university, {
               university,
-              pricesByYear: { "2024": [], "2025": [] }
+              pricesByYear: { "2024": [], "2025": [] },
+              daysOnMarket: []
             });
           }
           const saleDate = sale[saleDateIndex]?.trim();
@@ -929,9 +1106,16 @@
             && price >= 10000 && price <= 5000000) {
             salesByUniversity.get(university).pricesByYear[saleDate.slice(0, 4)].push(price);
           }
+          const rowNumber = index + 2;
+          const listDate = parseISODate(sale[listDateIndex]?.trim(), rowNumber, "list_date");
+          const contractDate = parseISODate(sale[contractDateIndex]?.trim(), rowNumber, "contract_date");
+          if (price >= 10000 && price <= 5000000 && listDate !== null && contractDate !== null) {
+            salesByUniversity.get(university).daysOnMarket.push((contractDate - listDate) / 86400000);
+          }
         }
 
         showQ4(salesByUniversity);
+        showQ5(salesByUniversity);
         showResults([...salesByCity.values()]);
       } catch (error) {
         status.textContent = `Sale prices could not be displayed: ${error.message}`;
