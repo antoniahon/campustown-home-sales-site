@@ -47,3 +47,11 @@ Ensure your work is committed to a branch and that the branch is successfully pu
 
 - **Checked or changed:** Reviewed the changes, created and merged the pull request manually, and reloaded the live site to verify the update.
 ```
+
+**## 2026-12-14: Add Q8 price-range days-on-market analysis**
+
+- **Asked:** "Q1–Q7 are complete and merged. Do not modify their calculations, written answers, charts, controls, or behavior. This session is for Q8 only." "Q8. For a selected price range, which city has the shortest median days on market? Show every city's median days on market and the number of sales used." "Commit the changes and open a pull request into `main`. Do not merge the pull request."
+
+- **Agent produced:** Added independent minimum and maximum price inputs, a city-and-state median days-on-market summary, counts, a responsive comparison chart, and an empty-range/invalid-input message. Q8 uses valid prices and rows with both dates, without deduplicating repeated addresses.
+
+- **Checked or changed:** Independently recalculated the full valid-price range, $200,000–$425,000, exact $200,000 and $425,000 ranges, and the out-of-scope/no-results cases from the CSV. Browser output matched the independent per-city medians and counts; both exact-price endpoint cases were included. The browser also verified input updates, clamped overall scope, date-missing exclusions, invalid ranges, mobile width, and unchanged Q1–Q7 answers. An initial browser test left a temporary $6,000,000 maximum after its own assertion failed, so its next "minimum-only" case started from that stale value; I caught the setup error, reset both inputs to defaults, and reran the cases successfully.
