@@ -10,28 +10,90 @@
     :root {
       color-scheme: light;
       font-family: system-ui, sans-serif;
-      color: #17251f;
-      background: #f3f5f0;
+      --page-bg: #f3f5f0;
+      --text: #17251f;
+      --eyebrow: #436b54;
+      --muted: #4b5c53;
+      --note-bg: #e6ece4;
+      --note-border: #6f9578;
+      --note-text: #31483a;
+      --surface: #fff;
+      --border: #dce2da;
+      --shadow: rgb(23 37 31 / 5%);
+      --caption: #526259;
+      --track: #edf0eb;
+      --bar: #5b8064;
+      --bar-highlight: #244b34;
+      --row-border: #edf0eb;
+      --footer: #657269;
+      color: var(--text);
+      background: var(--page-bg);
       font-synthesis: none;
       text-rendering: optimizeLegibility;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page-bg: #111a15;
+      --text: #eef4ef;
+      --eyebrow: #a4d6ae;
+      --muted: #b2c1b7;
+      --note-bg: #1d2b22;
+      --note-border: #82b68b;
+      --note-text: #d5e5d7;
+      --surface: #1a251e;
+      --border: #38483d;
+      --shadow: rgb(0 0 0 / 25%);
+      --caption: #bfcdc2;
+      --track: #354238;
+      --bar: #8ebf96;
+      --bar-highlight: #b2e0b8;
+      --row-border: #354238;
+      --footer: #a3b2a7;
+      color: var(--text);
+      background: var(--page-bg);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       line-height: 1.5;
+      color: var(--text);
+      background: var(--page-bg);
     }
     main {
       width: min(100% - 2rem, 68rem);
       margin: 0 auto;
       padding: 4rem 0 3rem;
     }
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
     .eyebrow {
-      margin: 0 0 0.75rem;
-      color: #436b54;
+      margin: 0;
+      color: var(--eyebrow);
       font-size: 0.8rem;
       font-weight: 700;
       letter-spacing: 0.1em;
       text-transform: uppercase;
+    }
+    .theme-toggle {
+      flex: 0 0 auto;
+      padding: 0.55rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--text);
+      background: var(--surface);
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .theme-toggle:focus-visible {
+      outline: 3px solid var(--eyebrow);
+      outline-offset: 3px;
     }
     h1 {
       max-width: 16ch;
@@ -43,15 +105,15 @@
     .intro {
       max-width: 42rem;
       margin: 1.25rem 0 2rem;
-      color: #4b5c53;
+      color: var(--muted);
       font-size: 1.1rem;
     }
     .data-note {
       margin: 0 0 2.5rem;
       padding: 1rem 1.25rem;
-      border-left: 4px solid #6f9578;
-      background: #e6ece4;
-      color: #31483a;
+      border-left: 4px solid var(--note-border);
+      background: var(--note-bg);
+      color: var(--note-text);
     }
     section {
       margin: 0 0 3.5rem;
@@ -65,20 +127,20 @@
     .answer {
       max-width: 54rem;
       margin: 0.8rem 0 1.5rem;
-      color: #31483a;
+      color: var(--note-text);
       font-size: 1.05rem;
     }
     figure {
       margin: 0;
       padding: 1.25rem;
-      border: 1px solid #dce2da;
+      border: 1px solid var(--border);
       border-radius: 0.75rem;
-      background: #fff;
-      box-shadow: 0 0.5rem 1.5rem rgb(23 37 31 / 5%);
+      background: var(--surface);
+      box-shadow: 0 0.5rem 1.5rem var(--shadow);
     }
     figcaption {
       margin-bottom: 1rem;
-      color: #526259;
+      color: var(--caption);
       font-size: 0.85rem;
       font-weight: 700;
     }
@@ -97,22 +159,22 @@
       min-height: 1.7rem;
       font-size: 0.9rem;
     }
-    .bar-city { color: #31483a; }
+    .bar-city { color: var(--note-text); }
     .bar-row:first-child .bar-city { font-weight: 750; }
     .bar-track {
       height: 0.75rem;
       overflow: hidden;
       border-radius: 99px;
-      background: #edf0eb;
+      background: var(--track);
     }
     .bar {
       display: block;
       height: 100%;
       min-width: 2px;
       border-radius: inherit;
-      background: #5b8064;
+      background: var(--bar);
     }
-    .bar-row:first-child .bar { background: #244b34; }
+    .bar-row:first-child .bar { background: var(--bar-highlight); }
     .bar-value {
       text-align: right;
       font-variant-numeric: tabular-nums;
@@ -122,10 +184,10 @@
     .table-wrap {
       overflow-x: auto;
       margin-top: 1rem;
-      border: 1px solid #dce2da;
+      border: 1px solid var(--border);
       border-radius: 0.75rem;
-      background: #fff;
-      box-shadow: 0 0.5rem 1.5rem rgb(23 37 31 / 5%);
+      background: var(--surface);
+      box-shadow: 0 0.5rem 1.5rem var(--shadow);
     }
     table {
       width: 100%;
@@ -134,13 +196,13 @@
     }
     th, td { padding: 0.85rem 1.1rem; }
     th {
-      color: #526259;
+      color: var(--caption);
       font-size: 0.8rem;
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
     }
-    tbody tr { border-top: 1px solid #edf0eb; }
+    tbody tr { border-top: 1px solid var(--row-border); }
     td:not(:first-child), th:not(:first-child) {
       text-align: right;
       font-variant-numeric: tabular-nums;
@@ -149,7 +211,7 @@
     td:nth-child(2) { font-weight: 650; }
     footer {
       margin-top: 2rem;
-      color: #657269;
+      color: var(--footer);
       font-size: 0.85rem;
     }
     footer p { margin: 0.4rem 0; }
@@ -168,7 +230,10 @@
 </head>
 <body>
   <main>
-    <p class="eyebrow">College-town home sales</p>
+    <div class="page-header">
+      <p class="eyebrow">College-town home sales</p>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Switch to dark mode</button>
+    </div>
     <h1>What home sales reveal across college towns</h1>
     <p class="intro">A comparison of sale prices in the cities and towns in the dataset, calculated directly from the recorded sales.</p>
     <p class="data-note">Q1 includes sale prices from $10,000 to $5,000,000, inclusive. Q2 uses every row with no price rule. Cities are grouped by city and state together.</p>
@@ -212,6 +277,14 @@
     </footer>
   </main>
   <script>
+    const themeToggle = document.querySelector("#theme-toggle");
+    themeToggle.addEventListener("click", () => {
+      const isDark = document.documentElement.dataset.theme !== "dark";
+      document.documentElement.dataset.theme = isDark ? "dark" : "light";
+      themeToggle.setAttribute("aria-pressed", String(isDark));
+      themeToggle.textContent = `Switch to ${isDark ? "light" : "dark"} mode`;
+    });
+
     function parseCSV(text) {
       const rows = [];
       let row = [];
