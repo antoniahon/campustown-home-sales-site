@@ -442,6 +442,96 @@
       font-weight: 650;
       white-space: nowrap;
     }
+    .q7-control {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 0.8rem 0 1.5rem;
+      color: var(--note-text);
+      font-weight: 650;
+    }
+    .q7-control select {
+      min-width: 8rem;
+      padding: 0.55rem 2.25rem 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      color: var(--text);
+      background: var(--surface);
+      font: inherit;
+    }
+    .q7-control select:focus-visible {
+      outline: 3px solid var(--eyebrow);
+      outline-offset: 3px;
+    }
+    .q7-results {
+      display: grid;
+      gap: 0.45rem;
+      max-width: 62rem;
+      margin: 0 0 1.5rem;
+      padding: 0;
+      list-style: none;
+      color: var(--note-text);
+      font-variant-numeric: tabular-nums;
+    }
+    .q7-chart-header, .q7-row {
+      display: grid;
+      grid-template-columns: minmax(12rem, 1.3fr) minmax(0, 1fr) minmax(7.5rem, auto);
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .q7-chart-header {
+      margin-bottom: 0.5rem;
+      color: var(--caption);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .q7-chart-header span:last-child { text-align: right; }
+    .q7-chart {
+      display: grid;
+      gap: 0.45rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .q7-city {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.3rem 0.5rem;
+      overflow-wrap: anywhere;
+      color: var(--note-text);
+      font-size: 0.85rem;
+    }
+    .q7-badge {
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      color: var(--text);
+      background: var(--note-bg);
+      font-size: 0.7rem;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .q7-track {
+      height: 0.8rem;
+      overflow: hidden;
+      border-radius: 99px;
+      background: var(--track);
+    }
+    .q7-bar {
+      display: block;
+      height: 100%;
+      min-width: 2px;
+      border-radius: inherit;
+      background: var(--bar);
+    }
+    .q7-row.lowest .q7-bar { background: var(--bar-highlight); }
+    .q7-value {
+      text-align: right;
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: 650;
+      white-space: nowrap;
+    }
     .table-wrap {
       overflow-x: auto;
       margin-top: 1rem;
@@ -514,6 +604,13 @@
       .q6-chart-header { font-size: 0.7rem; }
       .q6-campus { font-size: 0.75rem; }
       .q6-value { font-size: 0.7rem; }
+      .q7-chart-header, .q7-row {
+        grid-template-columns: minmax(7rem, 1fr) minmax(2rem, 1fr) minmax(6.5rem, auto);
+        gap: 0.4rem;
+      }
+      .q7-chart-header { font-size: 0.7rem; }
+      .q7-city { font-size: 0.75rem; }
+      .q7-value { font-size: 0.7rem; }
       th, td { padding: 0.75rem 0.65rem; }
       th { font-size: 0.7rem; }
     }
@@ -654,6 +751,26 @@
             <span>Tax burden</span>
           </div>
           <ol id="q6-chart" class="q6-chart"></ol>
+        </figure>
+      </section>
+      <section aria-labelledby="q7-title">
+        <p class="eyebrow">Question 7</p>
+        <h2 id="q7-title">For a selected bedroom count, which city has the lowest median sale price?</h2>
+        <div class="q7-control">
+          <label for="q7-bedrooms">Exact bedroom count</label>
+          <select id="q7-bedrooms" aria-describedby="q7-filter-note"></select>
+        </div>
+        <p id="q7-filter-note" class="answer">Counts include only exact bedroom matches and sale prices from $10,000 to $5,000,000, inclusive.</p>
+        <p id="q7-answer" class="answer" aria-live="polite"></p>
+        <ul id="q7-results" class="q7-results" aria-label="Median sale price and qualifying sales for every city"></ul>
+        <figure aria-labelledby="q7-chart-caption">
+          <figcaption id="q7-chart-caption">Median sale price by city for the selected bedroom count</figcaption>
+          <div class="q7-chart-header" aria-hidden="true">
+            <span>City</span>
+            <span>Relative median</span>
+            <span>Median sale price</span>
+          </div>
+          <ol id="q7-chart" class="q7-chart"></ol>
         </figure>
       </section>
     </div>
@@ -1151,6 +1268,91 @@
       }
     }
 
+    function showQ7(salesByBedroom) {
+      const select = document.querySelector("#q7-bedrooms");
+      const answer = document.querySelector("#q7-answer");
+      const results = document.querySelector("#q7-results");
+      const chart = document.querySelector("#q7-chart");
+
+      const bedroomValues = [...salesByBedroom.keys()].sort((a, b) => a - b);
+      select.replaceChildren();
+      for (const bedrooms of bedroomValues) {
+        const option = document.createElement("option");
+        option.value = String(bedrooms);
+        option.textContent = `${bedrooms} bedroom${bedrooms === 1 ? "" : "s"}`;
+        select.append(option);
+      }
+      select.value = salesByBedroom.has(3) ? "3" : String(bedroomValues[0]);
+
+      function updateQ7() {
+        const bedrooms = Number(select.value);
+        const cities = (salesByBedroom.get(bedrooms) ?? [])
+          .map(city => ({ ...city, median: median(city.prices) }))
+          .sort((a, b) => a.median - b.median || a.city.localeCompare(b.city));
+        results.replaceChildren();
+        chart.replaceChildren();
+
+        if (!cities.length) {
+          answer.textContent =
+            `No qualifying sales have exactly ${bedrooms} bedrooms, so no lowest-median city can be identified.`;
+          const item = document.createElement("li");
+          item.textContent = "No cities have qualifying sales for this bedroom count.";
+          results.append(item);
+          return;
+        }
+
+        const lowestMedian = cities[0].median;
+        const lowestCities = cities.filter(city => city.median === lowestMedian);
+        const tieNames = lowestCities.map(city => city.city);
+        answer.textContent = lowestCities.length > 1
+          ? `For exactly ${bedrooms} bedroom${bedrooms === 1 ? "" : "s"}, the lowest median sale price is ${formatMedian(lowestMedian)} and it ties between ${tieNames.join(", ")}.`
+          : `The lowest median sale price is ${tieNames[0]} at ${formatMedian(lowestMedian)} for exactly ${bedrooms} bedroom${bedrooms === 1 ? "" : "s"}.`;
+
+        for (const city of cities) {
+          const result = document.createElement("li");
+          result.textContent =
+            `${city.city}: median ${formatMedian(city.median)}; ${number.format(city.prices.length)} qualifying sale${city.prices.length === 1 ? "" : "s"}.`;
+          results.append(result);
+
+          const isLowest = city.median === lowestMedian;
+          const item = document.createElement("li");
+          item.className = `q7-row${isLowest ? " lowest" : ""}`;
+          item.setAttribute("aria-label",
+            `${city.city}: median ${formatMedian(city.median)}, ${number.format(city.prices.length)} qualifying sale${city.prices.length === 1 ? "" : "s"}${isLowest ? "; lowest median" : ""}`);
+
+          const name = document.createElement("span");
+          name.className = "q7-city";
+          const cityName = document.createElement("span");
+          cityName.textContent = city.city;
+          name.append(cityName);
+          if (isLowest) {
+            const badge = document.createElement("span");
+            badge.className = "q7-badge";
+            badge.textContent = lowestCities.length > 1 ? "Lowest tie" : "Lowest";
+            name.append(badge);
+          }
+
+          const track = document.createElement("span");
+          track.className = "q7-track";
+          track.setAttribute("aria-hidden", "true");
+          const bar = document.createElement("span");
+          bar.className = "q7-bar";
+          const maximum = cities[cities.length - 1].median;
+          bar.style.width = `${maximum > 0 ? city.median / maximum * 100 : 0}%`;
+          track.append(bar);
+
+          const label = document.createElement("span");
+          label.className = "q7-value";
+          label.textContent = formatMedian(city.median);
+          item.append(name, track, label);
+          chart.append(item);
+        }
+      }
+
+      select.addEventListener("change", updateQ7);
+      updateQ7();
+    }
+
     function showResults(cities) {
       const validSales = cities
         .filter(city => city.validPrices.length)
@@ -1235,20 +1437,43 @@
         const saleDateIndex = headers.indexOf("sale_date");
         const listDateIndex = headers.indexOf("list_date");
         const contractDateIndex = headers.indexOf("contract_date");
+        const bedsIndex = headers.indexOf("beds");
+        const listingIdIndex = headers.indexOf("listing_id");
         if (cityIndex < 0 || stateIndex < 0 || priceIndex < 0 || taxIndex < 0 || universityIndex < 0
-          || saleDateIndex < 0 || listDateIndex < 0 || contractDateIndex < 0) {
+          || saleDateIndex < 0 || listDateIndex < 0 || contractDateIndex < 0
+          || bedsIndex < 0 || listingIdIndex < 0) {
           throw new Error("The sales data is missing a required column.");
         }
 
         const salesByCity = new Map();
         const salesByUniversity = new Map();
+        const salesByBedroom = new Map();
         for (const [index, sale] of rows.entries()) {
           const name = sale[cityIndex]?.trim();
           const state = sale[stateIndex]?.trim();
           const priceText = sale[priceIndex]?.trim();
           const price = Number(priceText);
+          const bedsText = sale[bedsIndex]?.trim();
+          const bedrooms = Number(bedsText);
+          const listingId = sale[listingIdIndex]?.trim();
           if (!name || !state || !priceText || !Number.isFinite(price)) {
             throw new Error(`Sales data row ${index + 2} has a missing city, state, or sale price.`);
+          }
+          if (!listingId) {
+            throw new Error(`Sales data row ${index + 2} has a missing listing_id.`);
+          }
+          if (!/^\d+$/.test(bedsText) || !Number.isInteger(bedrooms) || bedrooms < 0) {
+            throw new Error(`Sales data row ${index + 2} has an invalid beds value.`);
+          }
+
+          if (!salesByBedroom.has(bedrooms)) salesByBedroom.set(bedrooms, new Map());
+          if (price >= 10000 && price <= 5000000) {
+            const bedroomCities = salesByBedroom.get(bedrooms);
+            const city = `${name}, ${state}`;
+            if (!bedroomCities.has(city)) bedroomCities.set(city, { city, prices: [], listingIds: [] });
+            const bedroomCity = bedroomCities.get(city);
+            bedroomCity.prices.push(price);
+            bedroomCity.listingIds.push(listingId);
           }
 
           const city = `${name}, ${state}`;
@@ -1301,6 +1526,10 @@
         showQ4(salesByUniversity);
         showQ5(salesByUniversity);
         showQ6(salesByUniversity);
+        showQ7(new Map([...salesByBedroom].map(([bedrooms, cities]) => [
+          bedrooms,
+          [...cities.values()]
+        ])));
         showResults([...salesByCity.values()]);
       } catch (error) {
         status.textContent = `Sale prices could not be displayed: ${error.message}`;

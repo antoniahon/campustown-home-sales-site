@@ -13,6 +13,7 @@ The page calculates results from `data/college_town_home_sales.csv`, grouping ea
 - **Q1:** Excludes sale prices below $10,000 and above $5,000,000; both endpoints are included. The page shows each city's median and qualifying sale count.
 - **Q2:** Uses all rows without a price filter to show each city's mean, median, and mean-above-median percentage.
 - **Q3:** Compares each city's mean-price rank using all rows against its rank using only prices from $10,000 to $5,000,000, inclusive. It shows both means and ranks, all rank changes, and a chart comparing the rankings.
+- **Q7:** Uses an exact bedroom count and sale prices from $10,000 to $5,000,000, inclusive. It groups by city and state, shows each city's median and qualifying sale count, and identifies the lowest median or every tie.
 - Q1 and Q2 whole-dollar values are displayed without cents. Q3 means and median values ending in 50 cents retain cents.
 
 Sale prices are reported by the collection source and have not been independently verified.
