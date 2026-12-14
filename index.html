@@ -260,6 +260,61 @@
     }
     .rank-swatch.valid { background: var(--rank-valid); }
     #rank-table { min-width: 58rem; }
+    .q4-chart-header, .q4-row {
+      display: grid;
+      grid-template-columns: minmax(10rem, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .q4-chart-header {
+      margin-bottom: 0.5rem;
+      color: var(--caption);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .q4-chart-header span:not(:first-child) { text-align: center; }
+    .q4-chart {
+      display: grid;
+      gap: 0.45rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .q4-campus {
+      overflow-wrap: anywhere;
+      color: var(--note-text);
+      font-size: 0.85rem;
+    }
+    .q4-series {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+    .q4-year { display: none; }
+    .q4-track {
+      height: 0.8rem;
+      overflow: hidden;
+      border-radius: 99px;
+      background: var(--track);
+    }
+    .q4-bar {
+      display: block;
+      height: 100%;
+      min-width: 2px;
+      border-radius: inherit;
+      background: var(--bar);
+    }
+    .q4-series:nth-child(2) .q4-bar { background: var(--bar-highlight); }
+    .q4-value {
+      text-align: right;
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    #q4-table { min-width: 46rem; }
     .table-wrap {
       overflow-x: auto;
       margin-top: 1rem;
@@ -309,6 +364,15 @@
       .rank-chart-header { font-size: 0.7rem; }
       .rank-city, .rank-value { font-size: 0.75rem; }
       .rank-track { height: 1.4rem; }
+      .q4-chart-header { display: none; }
+      .q4-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.45rem; }
+      .q4-campus { grid-column: 1 / -1; }
+      .q4-series {
+        grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+        gap: 0.3rem;
+      }
+      .q4-year { display: inline; color: var(--caption); font-size: 0.7rem; }
+      .q4-value { font-size: 0.7rem; }
       th, td { padding: 0.75rem 0.65rem; }
       th { font-size: 0.7rem; }
     }
@@ -385,6 +449,35 @@
                 <th scope="col">Valid-price mean</th>
                 <th scope="col">Valid-price rank</th>
                 <th scope="col">Rank movement</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+      <section aria-labelledby="q4-title">
+        <p class="eyebrow">Question 4</p>
+        <h2 id="q4-title">How did median sale prices change by campus area from 2024 to 2025?</h2>
+        <p id="q4-answer" class="answer"></p>
+        <p id="q4-decreases" class="answer"></p>
+        <p id="q4-missing" class="answer" hidden></p>
+        <figure aria-labelledby="q4-chart-caption">
+          <figcaption id="q4-chart-caption">2024 and 2025 median sale prices · valid prices only</figcaption>
+          <div class="q4-chart-header" aria-hidden="true">
+            <span>Campus area</span>
+            <span>2024 median</span>
+            <span>2025 median</span>
+          </div>
+          <ol id="q4-chart" class="q4-chart"></ol>
+        </figure>
+        <div class="table-wrap">
+          <table id="q4-table" aria-label="2024 and 2025 median sale prices and percentage change by campus area">
+            <thead>
+              <tr>
+                <th scope="col">Campus area</th>
+                <th scope="col">2024 median sale price</th>
+                <th scope="col">2025 median sale price</th>
+                <th scope="col">Percent change</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -610,6 +703,110 @@
       }
     }
 
+    function showQ4(salesByUniversity) {
+      const campuses = [...salesByUniversity.values()]
+        .map(campus => {
+          const median2024 = campus.pricesByYear["2024"].length
+            ? median(campus.pricesByYear["2024"])
+            : null;
+          const median2025 = campus.pricesByYear["2025"].length
+            ? median(campus.pricesByYear["2025"])
+            : null;
+          return {
+            university: campus.university,
+            median2024,
+            median2025,
+            change: median2024 !== null && median2025 !== null
+              ? (median2025 - median2024) / median2024 * 100
+              : null
+          };
+        })
+        .sort((a, b) => a.university.localeCompare(b.university));
+      const comparableCampuses = campuses.filter(campus => campus.change !== null);
+      const largestIncrease = comparableCampuses
+        .filter(campus => campus.change > 0)
+        .sort((a, b) => b.change - a.change || a.university.localeCompare(b.university))[0];
+      const decreases = comparableCampuses.filter(campus => campus.change < 0);
+      const missing = campuses.filter(campus => campus.change === null);
+
+      document.querySelector("#q4-answer").textContent = largestIncrease
+        ? `${largestIncrease.university} had the largest increase: ${percent.format(largestIncrease.change)}%.`
+        : "No campus area had a positive percentage change.";
+      document.querySelector("#q4-decreases").textContent = decreases.length
+        ? `Decreases: ${decreases.map(campus => `${campus.university} (${percent.format(campus.change)}%)`).join("; ")}.`
+        : "No campus areas had a decrease.";
+      const missingNote = document.querySelector("#q4-missing");
+      if (missing.length) {
+        missingNote.textContent = `A percentage change is unavailable for ${missing.map(campus => {
+          const missingYears = [
+            campus.median2024 === null ? "2024" : null,
+            campus.median2025 === null ? "2025" : null
+          ].filter(Boolean);
+          return `${campus.university} (no qualifying sales in ${missingYears.join(" or ")})`;
+        }).join("; ")}.`;
+        missingNote.hidden = false;
+      }
+
+      const maximumMedian = Math.max(...campuses.flatMap(campus =>
+        [campus.median2024, campus.median2025].filter(value => value !== null)), 0);
+      const chart = document.querySelector("#q4-chart");
+      for (const campus of campuses) {
+        const item = document.createElement("li");
+        item.className = "q4-row";
+        const ariaValues = [campus.median2024, campus.median2025]
+          .map((value, index) => `${index === 0 ? 2024 : 2025} median ${value === null ? "unavailable" : formatMedian(value)}`);
+        item.setAttribute("aria-label", `${campus.university}: ${ariaValues.join("; ")}`);
+
+        const name = document.createElement("span");
+        name.className = "q4-campus";
+        name.textContent = campus.university;
+
+        for (const [year, value] of [
+          ["2024", campus.median2024],
+          ["2025", campus.median2025]
+        ]) {
+          const series = document.createElement("span");
+          series.className = "q4-series";
+          const yearLabel = document.createElement("span");
+          yearLabel.className = "q4-year";
+          yearLabel.textContent = year;
+          const track = document.createElement("span");
+          track.className = "q4-track";
+          track.setAttribute("aria-hidden", "true");
+          const bar = document.createElement("span");
+          bar.className = "q4-bar";
+          bar.style.width = `${value !== null && maximumMedian > 0 ? value / maximumMedian * 100 : 0}%`;
+          track.append(bar);
+          const label = document.createElement("span");
+          label.className = "q4-value";
+          label.textContent = value === null ? "No data" : formatMedian(value);
+          series.append(yearLabel, track, label);
+          item.append(series);
+        }
+        item.prepend(name);
+        chart.append(item);
+      }
+
+      const body = document.querySelector("#q4-table tbody");
+      for (const campus of campuses) {
+        const row = document.createElement("tr");
+        const values = [
+          campus.university,
+          campus.median2024 === null ? "No qualifying sales" : formatMedian(campus.median2024),
+          campus.median2025 === null ? "No qualifying sales" : formatMedian(campus.median2025),
+          campus.change === null
+            ? "Not available"
+            : `${campus.change > 0 ? "+" : ""}${percent.format(campus.change)}%`
+        ];
+        for (const value of values) {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.append(cell);
+        }
+        body.append(row);
+      }
+    }
+
     function showResults(cities) {
       const validSales = cities
         .filter(city => city.validPrices.length)
@@ -689,11 +886,14 @@
         const cityIndex = headers.indexOf("city");
         const stateIndex = headers.indexOf("state");
         const priceIndex = headers.indexOf("sale_price");
-        if (cityIndex < 0 || stateIndex < 0 || priceIndex < 0) {
+        const universityIndex = headers.indexOf("university");
+        const saleDateIndex = headers.indexOf("sale_date");
+        if (cityIndex < 0 || stateIndex < 0 || priceIndex < 0 || universityIndex < 0 || saleDateIndex < 0) {
           throw new Error("The sales data is missing a required column.");
         }
 
         const salesByCity = new Map();
+        const salesByUniversity = new Map();
         for (const [index, sale] of rows.entries()) {
           const name = sale[cityIndex]?.trim();
           const state = sale[stateIndex]?.trim();
@@ -710,8 +910,28 @@
           const group = salesByCity.get(city);
           group.prices.push(price);
           if (price >= 10000 && price <= 5000000) group.validPrices.push(price);
+
+          const university = sale[universityIndex]?.trim();
+          if (!university) {
+            throw new Error(`Sales data row ${index + 2} has a missing university.`);
+          }
+          if (!salesByUniversity.has(university)) {
+            salesByUniversity.set(university, {
+              university,
+              pricesByYear: { "2024": [], "2025": [] }
+            });
+          }
+          const saleDate = sale[saleDateIndex]?.trim();
+          if (saleDate && !/^\d{4}-\d{2}-\d{2}$/.test(saleDate)) {
+            throw new Error(`Sales data row ${index + 2} has an invalid sale date.`);
+          }
+          if ((saleDate?.startsWith("2024-") || saleDate?.startsWith("2025-"))
+            && price >= 10000 && price <= 5000000) {
+            salesByUniversity.get(university).pricesByYear[saleDate.slice(0, 4)].push(price);
+          }
         }
 
+        showQ4(salesByUniversity);
         showResults([...salesByCity.values()]);
       } catch (error) {
         status.textContent = `Sale prices could not be displayed: ${error.message}`;
