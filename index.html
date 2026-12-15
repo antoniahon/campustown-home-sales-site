@@ -629,6 +629,91 @@
       font-weight: 650;
       white-space: nowrap;
     }
+    .q9-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+      max-width: 32rem;
+      margin: 0.8rem 0 0.5rem;
+    }
+    .q9-control {
+      display: grid;
+      min-width: 0;
+      gap: 0.35rem;
+      color: var(--note-text);
+      font-weight: 650;
+    }
+    .q9-control select {
+      width: 100%;
+      min-width: 0;
+      padding: 0.55rem 2.25rem 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      color: var(--text);
+      background: var(--surface);
+      font: inherit;
+    }
+    .q9-control select:focus-visible {
+      outline: 3px solid var(--eyebrow);
+      outline-offset: 3px;
+    }
+    .q9-chart-header, .q9-row {
+      display: grid;
+      grid-template-columns: minmax(5.5rem, 7rem) minmax(0, 1fr) minmax(4rem, 5rem);
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .q9-chart-header {
+      margin-bottom: 0.5rem;
+      color: var(--caption);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .q9-chart-header span:last-child { text-align: right; }
+    .q9-chart {
+      display: grid;
+      gap: 0.45rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .q9-month {
+      color: var(--note-text);
+      font-size: 0.85rem;
+    }
+    .q9-row.highest .q9-month { font-weight: 750; }
+    .q9-badge {
+      display: inline-block;
+      margin-left: 0.3rem;
+      padding: 0.05rem 0.35rem;
+      border-radius: 999px;
+      color: var(--text);
+      background: var(--note-bg);
+      font-size: 0.65rem;
+      font-weight: 750;
+      vertical-align: 0.08em;
+    }
+    .q9-track {
+      height: 0.8rem;
+      overflow: hidden;
+      border-radius: 99px;
+      background: var(--track);
+    }
+    .q9-bar {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--bar);
+    }
+    .q9-row.highest .q9-bar { background: var(--bar-highlight); }
+    .q9-value {
+      text-align: right;
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    #q9-answer { white-space: pre-line; }
     .table-wrap {
       overflow-x: auto;
       margin-top: 1rem;
@@ -715,6 +800,15 @@
       .q8-chart-header { font-size: 0.7rem; }
       .q8-city { font-size: 0.75rem; }
       .q8-value { font-size: 0.7rem; }
+      .q9-controls { gap: 0.5rem; }
+      .q9-control { font-size: 0.85rem; }
+      .q9-chart-header, .q9-row {
+        grid-template-columns: minmax(4.5rem, 5.5rem) minmax(0, 1fr) minmax(3.5rem, 4.25rem);
+        gap: 0.45rem;
+      }
+      .q9-chart-header { font-size: 0.7rem; }
+      .q9-month, .q9-value { font-size: 0.75rem; }
+      .q9-badge { font-size: 0.6rem; }
       th, td { padding: 0.75rem 0.65rem; }
       th { font-size: 0.7rem; }
     }
@@ -903,6 +997,31 @@
           <ol id="q8-chart" class="q8-chart"></ol>
         </figure>
       </section>
+      <section aria-labelledby="q9-title">
+        <p class="eyebrow">Question 9</p>
+        <h2 id="q9-title">For a selected city and year, how many sales were recorded in each month?</h2>
+        <div class="q9-controls" role="group" aria-label="Select city and year for monthly sales">
+          <div class="q9-control">
+            <label for="q9-city">City and state</label>
+            <select id="q9-city" aria-describedby="q9-filter-note"></select>
+          </div>
+          <div class="q9-control">
+            <label for="q9-year">Sale year</label>
+            <select id="q9-year" aria-describedby="q9-filter-note"></select>
+          </div>
+        </div>
+        <p id="q9-filter-note" class="answer">Counts include every row with a valid sale date for the selected city and year, regardless of sale price.</p>
+        <p id="q9-answer" class="answer" aria-live="polite"></p>
+        <figure aria-labelledby="q9-chart-caption">
+          <figcaption id="q9-chart-caption">Monthly sales · all rows with a valid sale date</figcaption>
+          <div class="q9-chart-header" aria-hidden="true">
+            <span>Month</span>
+            <span>Relative sales</span>
+            <span>Sales</span>
+          </div>
+          <ol id="q9-chart" class="q9-chart"></ol>
+        </figure>
+      </section>
     </div>
     <footer>
       <p>Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
@@ -1021,6 +1140,15 @@
         throw new Error(`Sales data row ${rowNumber} has an invalid ${columnName}.`);
       }
       return date.getTime();
+    }
+
+    function getValidSaleDateParts(value) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+      const date = new Date(`${value}T00:00:00Z`);
+      if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
+        return null;
+      }
+      return { year: date.getUTCFullYear(), month: date.getUTCMonth() };
     }
 
     function addChartRows(chart, entries, valueFor, formatValue) {
@@ -1592,6 +1720,114 @@
       updateQ8();
     }
 
+    function showQ9(cities, sales) {
+      const citySelect = document.querySelector("#q9-city");
+      const yearSelect = document.querySelector("#q9-year");
+      const answer = document.querySelector("#q9-answer");
+      const chart = document.querySelector("#q9-chart");
+      const months = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+
+      for (const city of [...cities].sort((a, b) => a.localeCompare(b))) {
+        const option = document.createElement("option");
+        option.value = city;
+        option.textContent = city;
+        citySelect.append(option);
+      }
+
+      const yearTotals = new Map();
+      for (const sale of sales) {
+        yearTotals.set(sale.year, (yearTotals.get(sale.year) ?? 0) + 1);
+      }
+      const years = [...yearTotals.keys()].sort((a, b) => a - b);
+      for (const year of years) {
+        const option = document.createElement("option");
+        option.value = String(year);
+        option.textContent = String(year);
+        yearSelect.append(option);
+      }
+
+      const defaultYear = [...yearTotals.entries()]
+        .sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0];
+      yearSelect.value = String(defaultYear);
+      const cityTotals = new Map();
+      for (const sale of sales) {
+        if (sale.year === defaultYear) {
+          cityTotals.set(sale.city, (cityTotals.get(sale.city) ?? 0) + 1);
+        }
+      }
+      const defaultCity = [...cities].map(city => ({
+        city,
+        count: cityTotals.get(city) ?? 0
+      })).sort((a, b) => b.count - a.count || a.city.localeCompare(b.city))[0].city;
+      citySelect.value = defaultCity;
+
+      function updateQ9() {
+        const city = citySelect.value;
+        const year = Number(yearSelect.value);
+        const monthlyListingIds = Array.from({ length: 12 }, () => new Set());
+        for (const sale of sales) {
+          if (sale.city === city && sale.year === year) {
+            monthlyListingIds[sale.month].add(sale.listingId);
+          }
+        }
+        const monthlyCounts = monthlyListingIds.map(listingIds => listingIds.size);
+
+        const highestCount = Math.max(...monthlyCounts);
+        const highestMonths = months.filter((_, index) => monthlyCounts[index] === highestCount);
+        const totalSales = monthlyCounts.reduce((sum, count) => sum + count, 0);
+        const monthlyResults = months.map((month, index) =>
+          `${month}: ${number.format(monthlyCounts[index])} sale${monthlyCounts[index] === 1 ? "" : "s"}`);
+        const highestResult = totalSales === 0
+          ? "Most sales: All 12 months tie at 0 sales."
+          : `Most sales: ${highestMonths.join(", ")} (${number.format(highestCount)} sale${highestCount === 1 ? "" : "s"}).`;
+        answer.textContent = totalSales
+          ? `Monthly sales for ${city} in ${year}:\n${monthlyResults.join("\n")}\n\n${highestResult}`
+          : `No sales were recorded for ${city} in ${year} with a valid sale date.\n${monthlyResults.join("\n")}\n\n${highestResult}`;
+
+        chart.replaceChildren();
+        const maximum = Math.max(...monthlyCounts);
+        for (const [index, month] of months.entries()) {
+          const count = monthlyCounts[index];
+          const isHighest = count === highestCount;
+          const item = document.createElement("li");
+          item.className = `q9-row${isHighest ? " highest" : ""}`;
+          item.setAttribute("aria-label",
+            `${month}: ${number.format(count)} sale${count === 1 ? "" : "s"}${isHighest ? "; tied for most sales" : ""}`);
+
+          const name = document.createElement("span");
+          name.className = "q9-month";
+          name.textContent = month;
+          if (isHighest) {
+            const badge = document.createElement("span");
+            badge.className = "q9-badge";
+            badge.textContent = "Most";
+            name.append(badge);
+          }
+
+          const track = document.createElement("span");
+          track.className = "q9-track";
+          track.setAttribute("aria-hidden", "true");
+          const bar = document.createElement("span");
+          bar.className = "q9-bar";
+          bar.style.width = `${maximum > 0 ? count / maximum * 100 : 0}%`;
+          track.append(bar);
+
+          const label = document.createElement("span");
+          label.className = "q9-value";
+          label.textContent = number.format(count);
+          item.append(name, track, label);
+          chart.append(item);
+        }
+      }
+
+      citySelect.addEventListener("change", updateQ9);
+      yearSelect.addEventListener("change", updateQ9);
+      updateQ9();
+    }
+
     function showResults(cities) {
       const validSales = cities
         .filter(city => city.validPrices.length)
@@ -1688,6 +1924,8 @@
         const salesByUniversity = new Map();
         const salesByBedroom = new Map();
         const q8Sales = [];
+        const q9Cities = new Set();
+        const q9Sales = [];
         for (const [index, sale] of rows.entries()) {
           const name = sale[cityIndex]?.trim();
           const state = sale[stateIndex]?.trim();
@@ -1717,6 +1955,7 @@
           }
 
           const city = `${name}, ${state}`;
+          q9Cities.add(city);
           if (!salesByCity.has(city)) {
             salesByCity.set(city, { city, prices: [], validPrices: [] });
           }
@@ -1751,6 +1990,15 @@
           if (saleDate && !/^\d{4}-\d{2}-\d{2}$/.test(saleDate)) {
             throw new Error(`Sales data row ${index + 2} has an invalid sale date.`);
           }
+          const saleDateParts = saleDate ? getValidSaleDateParts(saleDate) : null;
+          if (saleDateParts) {
+            q9Sales.push({
+              listingId,
+              city,
+              year: saleDateParts.year,
+              month: saleDateParts.month
+            });
+          }
           if ((saleDate?.startsWith("2024-") || saleDate?.startsWith("2025-"))
             && price >= 10000 && price <= 5000000) {
             salesByUniversity.get(university).pricesByYear[saleDate.slice(0, 4)].push(price);
@@ -1772,6 +2020,7 @@
           [...cities.values()]
         ])));
         showQ8(q8Sales);
+        showQ9(q9Cities, q9Sales);
         showResults([...salesByCity.values()]);
       } catch (error) {
         status.textContent = `Sale prices could not be displayed: ${error.message}`;
