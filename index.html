@@ -121,6 +121,93 @@
       background: var(--note-bg);
       color: var(--note-text);
     }
+    .dashboard-controls {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin: 1rem 0;
+    }
+    .dashboard-control {
+      display: grid;
+      min-width: 0;
+      gap: 0.35rem;
+      color: var(--note-text);
+      font-weight: 650;
+    }
+    .dashboard-control select,
+    .dashboard-control input {
+      width: 100%;
+      min-width: 0;
+      padding: 0.55rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      color: var(--text);
+      background: var(--surface);
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+    .dashboard-control select { padding-right: 2rem; }
+    .dashboard-price-control {
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    .dashboard-control select:focus-visible,
+    .dashboard-control input:focus-visible,
+    .dashboard-reset:focus-visible {
+      outline: 3px solid var(--eyebrow);
+      outline-offset: 3px;
+    }
+    .dashboard-price-range {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+    .dashboard-filter-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .dashboard-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+    .dashboard-metric {
+      min-width: 0;
+      margin: 0;
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      background: var(--surface);
+      box-shadow: 0 0.5rem 1.5rem var(--shadow);
+    }
+    .dashboard-metric-label {
+      display: block;
+      color: var(--caption);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .dashboard-metric output {
+      display: block;
+      margin-top: 0.25rem;
+      font-size: clamp(1.35rem, 3vw, 2rem);
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    .dashboard-reset {
+      margin-top: 0.9rem;
+      padding: 0.55rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      color: var(--text);
+      background: var(--surface);
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
     section {
       margin: 0 0 3.5rem;
     }
@@ -900,6 +987,9 @@
     @media (max-width: 42rem) {
       main { padding-top: 2.5rem; }
       figure { padding: 1rem 0.75rem; }
+      .dashboard-controls { grid-template-columns: minmax(0, 1fr); }
+      .dashboard-metrics { gap: 0.65rem; }
+      .dashboard-metric { padding: 0.85rem; }
       .bar-row {
         grid-template-columns: minmax(6.5rem, 8rem) minmax(2rem, 1fr) minmax(5.5rem, 6.5rem);
         gap: 0.45rem;
@@ -1002,6 +1092,53 @@
     <p class="data-note">Q1 includes sale prices from $10,000 to $5,000,000, inclusive. Q2 uses every row with no price rule. Cities are grouped by city and state together.</p>
     <p id="status" role="status" aria-live="polite">Loading sale prices…</p>
     <div id="report" hidden>
+      <section aria-labelledby="dashboard-title">
+        <p class="eyebrow">Shared dashboard</p>
+        <h2 id="dashboard-title">Explore sales with shared filters</h2>
+        <p class="answer">These key numbers update to match the filters below. Metrics use the site's valid sale-price range of $10,000–$5,000,000, inclusive.</p>
+        <div class="dashboard-controls">
+          <label class="dashboard-control" for="dashboard-location">
+            Campus / City
+            <select id="dashboard-location">
+              <option value="">All campus areas and cities</option>
+            </select>
+          </label>
+          <label class="dashboard-control" for="dashboard-year">
+            Sale year
+            <select id="dashboard-year">
+              <option value="">All years</option>
+            </select>
+          </label>
+          <label class="dashboard-control" for="dashboard-bedrooms">
+            Bedrooms
+            <select id="dashboard-bedrooms">
+              <option value="">All bedroom counts</option>
+            </select>
+          </label>
+          <fieldset class="dashboard-control dashboard-price-control">
+            <legend>Price range</legend>
+            <div class="dashboard-price-range">
+              <label for="dashboard-min-price">Minimum</label>
+              <label for="dashboard-max-price">Maximum</label>
+              <input id="dashboard-min-price" type="number" min="10000" max="5000000" step="1" value="10000" inputmode="numeric">
+              <input id="dashboard-max-price" type="number" min="10000" max="5000000" step="1" value="5000000" inputmode="numeric">
+            </div>
+          </fieldset>
+        </div>
+        <p class="dashboard-filter-note">Year filtering uses the recorded sale date. “All years” also includes sales with no valid sale date.</p>
+        <div class="dashboard-metrics" aria-label="Key numbers for the selected filters">
+          <p class="dashboard-metric">
+            <span class="dashboard-metric-label">Number of Sales</span>
+            <output id="dashboard-count" aria-live="polite">—</output>
+          </p>
+          <p class="dashboard-metric">
+            <span class="dashboard-metric-label">Median Sale Price</span>
+            <output id="dashboard-median" aria-live="polite">—</output>
+          </p>
+        </div>
+        <p id="dashboard-empty" class="dashboard-filter-note" role="status" aria-live="polite" hidden></p>
+        <button id="dashboard-reset" class="dashboard-reset" type="button">Reset filters</button>
+      </section>
       <section aria-labelledby="q1-title">
         <p class="eyebrow">Question 1</p>
         <h2 id="q1-title">Which city has the highest median sale price?</h2>
@@ -1417,6 +1554,139 @@
       return Number.isInteger(value) ? currency.format(value) : exactCurrency.format(value);
     }
 
+    function filterDashboardSales(sales, filters) {
+      return sales.filter(sale => {
+        if (sale.salePrice < Math.max(10000, filters.minimumPrice)
+          || sale.salePrice > Math.min(5000000, filters.maximumPrice)) return false;
+        if (filters.location?.type === "campus" && sale.university !== filters.location.value) return false;
+        if (filters.location?.type === "city"
+          && (sale.city !== filters.location.city || sale.state !== filters.location.state)) return false;
+        if (filters.year !== null && sale.saleYear !== filters.year) return false;
+        if (filters.bedrooms !== null && sale.bedrooms !== filters.bedrooms) return false;
+        return true;
+      });
+    }
+
+    function showDashboardFilters(sales) {
+      const locationSelect = document.querySelector("#dashboard-location");
+      const yearSelect = document.querySelector("#dashboard-year");
+      const bedroomsSelect = document.querySelector("#dashboard-bedrooms");
+      const minimumInput = document.querySelector("#dashboard-min-price");
+      const maximumInput = document.querySelector("#dashboard-max-price");
+      const countOutput = document.querySelector("#dashboard-count");
+      const medianOutput = document.querySelector("#dashboard-median");
+      const emptyMessage = document.querySelector("#dashboard-empty");
+      const resetButton = document.querySelector("#dashboard-reset");
+      const locationFilters = new Map();
+      const universities = [...new Set(sales.map(sale => sale.university))]
+        .sort((a, b) => a.localeCompare(b));
+      const cities = [...new Map(sales.map(sale => [
+        `${sale.city}, ${sale.state}`,
+        { city: sale.city, state: sale.state }
+      ])).values()]
+        .sort((a, b) => `${a.city}, ${a.state}`.localeCompare(`${b.city}, ${b.state}`));
+      const campusGroup = document.createElement("optgroup");
+      campusGroup.label = "Campus areas";
+      for (const [index, university] of universities.entries()) {
+        const key = `campus-${index}`;
+        const option = document.createElement("option");
+        option.value = key;
+        option.textContent = university;
+        campusGroup.append(option);
+        locationFilters.set(key, { type: "campus", value: university });
+      }
+      const cityGroup = document.createElement("optgroup");
+      cityGroup.label = "Cities";
+      for (const [index, { city, state }] of cities.entries()) {
+        const key = `city-${index}`;
+        const option = document.createElement("option");
+        option.value = key;
+        option.textContent = `${city}, ${state}`;
+        cityGroup.append(option);
+        locationFilters.set(key, { type: "city", city, state });
+      }
+      locationSelect.append(campusGroup, cityGroup);
+
+      const years = [...new Set(sales.flatMap(sale => sale.saleYear === null ? [] : [sale.saleYear]))]
+        .sort((a, b) => a - b);
+      for (const year of years) {
+        const option = document.createElement("option");
+        option.value = String(year);
+        option.textContent = String(year);
+        yearSelect.append(option);
+      }
+      const bedroomCounts = [...new Set(sales.map(sale => sale.bedrooms))]
+        .sort((a, b) => a - b);
+      for (const bedrooms of bedroomCounts) {
+        const option = document.createElement("option");
+        option.value = String(bedrooms);
+        option.textContent = `${bedrooms} bedroom${bedrooms === 1 ? "" : "s"}`;
+        bedroomsSelect.append(option);
+      }
+
+      function updateDashboardMetrics() {
+        const minimumPrice = minimumInput.valueAsNumber;
+        const maximumPrice = maximumInput.valueAsNumber;
+        const location = locationFilters.get(locationSelect.value) ?? null;
+        const year = yearSelect.value === "" ? null : Number(yearSelect.value);
+        const bedrooms = bedroomsSelect.value === "" ? null : Number(bedroomsSelect.value);
+
+        if (!Number.isInteger(minimumPrice) || !Number.isInteger(maximumPrice)) {
+          emptyMessage.textContent = "Enter a valid minimum and maximum sale price.";
+          emptyMessage.hidden = false;
+          countOutput.textContent = "—";
+          medianOutput.textContent = "—";
+          return;
+        }
+        if (minimumPrice < 10000 || maximumPrice > 5000000) {
+          emptyMessage.textContent = "Prices must stay within the $10,000–$5,000,000 valid-price range.";
+          emptyMessage.hidden = false;
+          countOutput.textContent = "—";
+          medianOutput.textContent = "—";
+          return;
+        }
+        if (minimumPrice > maximumPrice) {
+          emptyMessage.textContent = "The minimum sale price cannot be greater than the maximum.";
+          emptyMessage.hidden = false;
+          countOutput.textContent = "—";
+          medianOutput.textContent = "—";
+          return;
+        }
+
+        const filteredSales = filterDashboardSales(sales, {
+          location,
+          year,
+          bedrooms,
+          minimumPrice,
+          maximumPrice
+        });
+        countOutput.textContent = number.format(filteredSales.length);
+        if (!filteredSales.length) {
+          medianOutput.textContent = "No matching sales";
+          emptyMessage.textContent = "No matching sales for these filters.";
+          emptyMessage.hidden = false;
+          return;
+        }
+        medianOutput.textContent = formatMedian(median(filteredSales.map(sale => sale.salePrice)));
+        emptyMessage.hidden = true;
+      }
+
+      locationSelect.addEventListener("change", updateDashboardMetrics);
+      yearSelect.addEventListener("change", updateDashboardMetrics);
+      bedroomsSelect.addEventListener("change", updateDashboardMetrics);
+      minimumInput.addEventListener("input", updateDashboardMetrics);
+      maximumInput.addEventListener("input", updateDashboardMetrics);
+      resetButton.addEventListener("click", () => {
+        locationSelect.value = "";
+        yearSelect.value = "";
+        bedroomsSelect.value = "";
+        minimumInput.value = "10000";
+        maximumInput.value = "5000000";
+        updateDashboardMetrics();
+      });
+      updateDashboardMetrics();
+    }
+
     function parseISODate(value, rowNumber, columnName) {
       if (!value) return null;
       const date = new Date(`${value}T00:00:00Z`);
@@ -1681,35 +1951,38 @@
       }
       const campuses = [...salesByUniversity.values()]
         .map(campus => {
-          if (!campus.daysOnMarket.length) {
-            throw new Error(`${campus.university} has no valid-price sales with both dates.`);
-          }
           return {
             university: campus.university,
-            median: median(campus.daysOnMarket)
+            median: campus.daysOnMarket.length ? median(campus.daysOnMarket) : null
           };
         })
-        .sort((a, b) => b.median - a.median || a.university.localeCompare(b.university));
-      const highestMedian = campuses[0].median;
-      const lowestMedian = campuses[campuses.length - 1].median;
-      const slowest = campuses.filter(campus => campus.median === highestMedian);
-      const fastest = campuses.filter(campus => campus.median === lowestMedian);
+        .sort((a, b) => {
+          if (a.median === null) return b.median === null ? a.university.localeCompare(b.university) : 1;
+          if (b.median === null) return -1;
+          return b.median - a.median || a.university.localeCompare(b.university);
+        });
+      const eligibleCampuses = campuses.filter(campus => campus.median !== null);
+      const highestMedian = eligibleCampuses.length ? eligibleCampuses[0].median : null;
+      const lowestMedian = eligibleCampuses.length ? eligibleCampuses[eligibleCampuses.length - 1].median : null;
+      const slowest = eligibleCampuses.filter(campus => campus.median === highestMedian);
+      const fastest = eligibleCampuses.filter(campus => campus.median === lowestMedian);
       const allMedians = campuses
-        .map(campus => `${campus.university}: ${formatDays(campus.median)}`)
+        .map(campus => `${campus.university}: ${campus.median === null ? "No qualifying sales" : formatDays(campus.median)}`)
         .join("; ");
 
-      document.querySelector("#q5-answer").textContent =
-        `Median days on market by campus area: ${allMedians}.\n\nSlowest: ${slowest.map(campus => campus.university).join(", ")} (${formatDays(highestMedian)}).\n\nFastest: ${fastest.map(campus => campus.university).join(", ")} (${formatDays(lowestMedian)}).`;
+      document.querySelector("#q5-answer").textContent = eligibleCampuses.length
+        ? `Median days on market by campus area: ${allMedians}.\n\nSlowest: ${slowest.map(campus => campus.university).join(", ")} (${formatDays(highestMedian)}).\n\nFastest: ${fastest.map(campus => campus.university).join(", ")} (${formatDays(lowestMedian)}).`
+        : `No campus areas have qualifying sales with both valid dates. ${allMedians}.`;
 
-      const maximumMedian = Math.max(...campuses.map(campus => campus.median));
+      const maximumMedian = Math.max(...eligibleCampuses.map(campus => campus.median), 0);
       const chart = document.querySelector("#q5-chart");
       for (const campus of campuses) {
-        const isSlowest = campus.median === highestMedian;
-        const isFastest = campus.median === lowestMedian;
+        const isSlowest = campus.median !== null && campus.median === highestMedian;
+        const isFastest = campus.median !== null && campus.median === lowestMedian;
         const item = document.createElement("li");
         item.className = `q5-row${isSlowest ? " slowest" : ""}${isFastest ? " fastest" : ""}`;
         item.setAttribute("aria-label",
-          `${campus.university}: median ${formatDays(campus.median)}${isSlowest ? "; slowest" : ""}${isFastest ? "; fastest" : ""}`);
+          `${campus.university}: ${campus.median === null ? "no qualifying sales" : `median ${formatDays(campus.median)}`}${isSlowest ? "; slowest" : ""}${isFastest ? "; fastest" : ""}`);
 
         const name = document.createElement("span");
         name.className = "q5-campus";
@@ -1728,12 +2001,12 @@
         track.setAttribute("aria-hidden", "true");
         const bar = document.createElement("span");
         bar.className = "q5-bar";
-        bar.style.width = `${campus.median / maximumMedian * 100}%`;
+        bar.style.width = `${campus.median !== null && maximumMedian > 0 ? campus.median / maximumMedian * 100 : 0}%`;
         track.append(bar);
 
         const label = document.createElement("span");
         label.className = "q5-value";
-        label.textContent = formatDays(campus.median);
+        label.textContent = campus.median === null ? "No data" : formatDays(campus.median);
         item.append(name, track, label);
         chart.append(item);
       }
@@ -2315,6 +2588,7 @@
         const q9Cities = new Set();
         const q9Sales = [];
         const q10Sales = [];
+        const dashboardSales = [];
         for (const [index, sale] of rows.entries()) {
           const name = sale[cityIndex]?.trim();
           const state = sale[stateIndex]?.trim();
@@ -2389,6 +2663,14 @@
             throw new Error(`Sales data row ${index + 2} has an invalid sale date.`);
           }
           const saleDateParts = saleDate ? getValidSaleDateParts(saleDate) : null;
+          dashboardSales.push({
+            city: name,
+            state,
+            university,
+            saleYear: saleDateParts?.year ?? null,
+            salePrice: price,
+            bedrooms
+          });
           if (saleDateParts) {
             q9Sales.push({
               listingId,
@@ -2397,9 +2679,9 @@
               month: saleDateParts.month
             });
           }
-          if ((saleDate?.startsWith("2024-") || saleDate?.startsWith("2025-"))
+          if ((saleDateParts?.year === 2024 || saleDateParts?.year === 2025)
             && price >= 10000 && price <= 5000000) {
-            salesByUniversity.get(university).pricesByYear[saleDate.slice(0, 4)].push(price);
+            salesByUniversity.get(university).pricesByYear[String(saleDateParts.year)].push(price);
           }
           const rowNumber = index + 2;
           const listDate = parseISODate(sale[listDateIndex]?.trim(), rowNumber, "list_date");
@@ -2410,6 +2692,7 @@
           }
         }
 
+        showDashboardFilters(dashboardSales);
         showQ4(salesByUniversity);
         showQ5(salesByUniversity);
         showQ6(salesByUniversity);
