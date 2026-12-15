@@ -714,6 +714,93 @@
       white-space: nowrap;
     }
     #q9-answer { white-space: pre-line; }
+    .q10-controls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+      max-width: 48rem;
+      margin: 0.8rem 0 0.5rem;
+    }
+    .q10-control {
+      display: grid;
+      min-width: 0;
+      gap: 0.35rem;
+      color: var(--note-text);
+      font-weight: 650;
+    }
+    .q10-control select, .q10-control input {
+      width: 100%;
+      min-width: 0;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      color: var(--text);
+      background: var(--surface);
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+    .q10-control select { padding-right: 2.25rem; }
+    .q10-control select:focus-visible, .q10-control input:focus-visible {
+      outline: 3px solid var(--eyebrow);
+      outline-offset: 3px;
+    }
+    .q10-chart-header, .q10-row {
+      display: grid;
+      grid-template-columns: minmax(12rem, 1.3fr) minmax(0, 1fr) minmax(8rem, auto);
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .q10-chart-header {
+      margin-bottom: 0.5rem;
+      color: var(--caption);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .q10-chart-header span:last-child { text-align: right; }
+    .q10-chart {
+      display: grid;
+      gap: 0.45rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .q10-campus {
+      overflow-wrap: anywhere;
+      color: var(--note-text);
+      font-size: 0.85rem;
+    }
+    .q10-track {
+      height: 0.8rem;
+      overflow: hidden;
+      border-radius: 99px;
+      background: var(--track);
+    }
+    .q10-bar {
+      display: block;
+      height: 100%;
+      min-width: 2px;
+      border-radius: inherit;
+      background: var(--bar-highlight);
+    }
+    .q10-value {
+      text-align: right;
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .q10-scale {
+      display: flex;
+      justify-content: space-between;
+      margin: 0.35rem 8.7rem 0 13rem;
+      color: var(--caption);
+      font-size: 0.7rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .q10-empty {
+      margin: 0;
+      color: var(--muted);
+    }
     .table-wrap {
       overflow-x: auto;
       margin-top: 1rem;
@@ -809,6 +896,22 @@
       .q9-chart-header { font-size: 0.7rem; }
       .q9-month, .q9-value { font-size: 0.75rem; }
       .q9-badge { font-size: 0.6rem; }
+      .q10-controls { grid-template-columns: 1fr; gap: 0.65rem; }
+      .q10-control { font-size: 0.85rem; }
+      .q10-chart-header, .q10-row {
+        grid-template-columns: minmax(7rem, 1fr) minmax(2rem, 1fr) minmax(6rem, auto);
+        gap: 0.4rem;
+      }
+      .q10-chart-header { display: none; }
+      .q10-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.35rem 0.6rem;
+      }
+      .q10-campus { grid-column: 1; grid-row: 1; }
+      .q10-track { grid-column: 1 / -1; grid-row: 2; }
+      .q10-value { grid-column: 2; grid-row: 1; }
+      .q10-campus, .q10-value { font-size: 0.75rem; }
+      .q10-scale { margin: 0.35rem 0 0; font-size: 0.65rem; }
       th, td { padding: 0.75rem 0.65rem; }
       th { font-size: 0.7rem; }
     }
@@ -1020,6 +1123,40 @@
             <span>Sales</span>
           </div>
           <ol id="q9-chart" class="q9-chart"></ol>
+        </figure>
+      </section>
+      <section aria-labelledby="q10-title">
+        <p class="eyebrow">Question 10</p>
+        <h2 id="q10-title">For a selected campus area, budget, and minimum bedroom count, what is the median distance to campus?</h2>
+        <div class="q10-controls" role="group" aria-label="Select campus area, maximum budget, and minimum bedrooms">
+          <div class="q10-control">
+            <label for="q10-university">Campus area</label>
+            <select id="q10-university" aria-describedby="q10-filter-note"></select>
+          </div>
+          <div class="q10-control">
+            <label for="q10-max-budget">Maximum sale-price budget</label>
+            <input id="q10-max-budget" type="number" step="any" value="400000" inputmode="decimal">
+          </div>
+          <div class="q10-control">
+            <label for="q10-min-beds">Minimum bedrooms</label>
+            <input id="q10-min-beds" type="number" min="0" step="1" value="3" inputmode="numeric">
+          </div>
+        </div>
+        <p id="q10-filter-note" class="answer">The maximum budget is inclusive. Bedrooms are a minimum: properties with that many or more bedrooms qualify. Sale prices are always limited to $10,000–$5,000,000, inclusive.</p>
+        <p id="q10-answer" class="answer" aria-live="polite"></p>
+        <figure aria-labelledby="q10-chart-caption">
+          <figcaption id="q10-chart-caption">Median straight-line distance to campus for the selected conditions</figcaption>
+          <div id="q10-chart-header" class="q10-chart-header" aria-hidden="true">
+            <span>Campus area</span>
+            <span>Relative distance in dataset</span>
+            <span>Median distance</span>
+          </div>
+          <ol id="q10-chart" class="q10-chart"></ol>
+          <div id="q10-scale" class="q10-scale" aria-hidden="true">
+            <span>0 miles</span>
+            <span id="q10-scale-maximum"></span>
+          </div>
+          <p id="q10-chart-empty" class="q10-empty" hidden>No chart is available because there are no qualifying sales.</p>
         </figure>
       </section>
     </div>
@@ -1828,6 +1965,106 @@
       updateQ9();
     }
 
+    function showQ10(sales, universities) {
+      const universitySelect = document.querySelector("#q10-university");
+      const budgetInput = document.querySelector("#q10-max-budget");
+      const bedroomsInput = document.querySelector("#q10-min-beds");
+      const answer = document.querySelector("#q10-answer");
+      const chart = document.querySelector("#q10-chart");
+      const chartHeader = document.querySelector("#q10-chart-header");
+      const scale = document.querySelector("#q10-scale");
+      const emptyChart = document.querySelector("#q10-chart-empty");
+      const scaleMaximum = document.querySelector("#q10-scale-maximum");
+      const distanceFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 6 });
+      const validDistances = sales
+        .map(sale => sale.milesToCampus)
+        .filter(distance => Number.isFinite(distance) && distance >= 0);
+      const maximumDistance = Math.max(...validDistances, 0);
+
+      for (const university of [...universities].sort((a, b) => a.localeCompare(b))) {
+        const option = document.createElement("option");
+        option.value = university;
+        option.textContent = university;
+        universitySelect.append(option);
+      }
+      universitySelect.value = universities.includes("University of Illinois Urbana-Champaign")
+        ? "University of Illinois Urbana-Champaign"
+        : [...universities].sort((a, b) => a.localeCompare(b))[0];
+      scaleMaximum.textContent = `${distanceFormat.format(maximumDistance)} miles`;
+
+      function updateQ10() {
+        chart.replaceChildren();
+        chartHeader.hidden = true;
+        scale.hidden = true;
+        emptyChart.hidden = false;
+        const budgetText = budgetInput.value.trim();
+        const bedroomsText = bedroomsInput.value.trim();
+        if (!budgetText || !bedroomsText) {
+          answer.textContent = "Enter a maximum budget and a minimum bedroom count to see results.";
+          return;
+        }
+
+        const maximumBudget = budgetInput.valueAsNumber;
+        const minimumBedrooms = bedroomsInput.valueAsNumber;
+        if (!Number.isFinite(maximumBudget) || !Number.isInteger(minimumBedrooms) || minimumBedrooms < 0) {
+          answer.textContent = "Enter a valid numeric maximum budget and a whole-number minimum bedroom count of 0 or more.";
+          return;
+        }
+
+        const qualifyingSales = sales.filter(sale =>
+          sale.university === universitySelect.value
+          && sale.salePrice >= 10000
+          && sale.salePrice <= 5000000
+          && sale.salePrice <= maximumBudget
+          && sale.bedrooms >= minimumBedrooms
+          && Number.isFinite(sale.milesToCampus)
+          && sale.milesToCampus >= 0
+        );
+        if (!qualifyingSales.length) {
+          answer.textContent =
+            `No qualifying sales were found for ${universitySelect.value} with a maximum budget of ${formatPriceInput(maximumBudget)} and a minimum of ${number.format(minimumBedrooms)} bedroom${minimumBedrooms === 1 ? "" : "s"}. The budget is inclusive, bedrooms are a minimum, and sale prices must remain within $10,000–$5,000,000 inclusive. No median distance can be calculated.`;
+          return;
+        }
+
+        chartHeader.hidden = false;
+        scale.hidden = false;
+        emptyChart.hidden = true;
+        const medianDistance = median(qualifyingSales.map(sale => sale.milesToCampus));
+        const count = qualifyingSales.length;
+        const distanceText = `${distanceFormat.format(medianDistance)} miles`;
+        answer.textContent =
+          `For ${universitySelect.value}, the median distance to campus is ${distanceText}, using ${number.format(count)} qualifying sale${count === 1 ? "" : "s"}. The maximum budget is ${formatPriceInput(maximumBudget)} and is inclusive; the minimum is ${number.format(minimumBedrooms)} bedroom${minimumBedrooms === 1 ? "" : "s"}, so properties with that many or more bedrooms qualify. Sale prices are limited to $10,000–$5,000,000 inclusive.`;
+
+        const item = document.createElement("li");
+        item.className = "q10-row";
+        item.setAttribute("aria-label",
+          `${universitySelect.value}: median distance ${distanceText}; ${number.format(count)} qualifying sales`);
+
+        const campus = document.createElement("span");
+        campus.className = "q10-campus";
+        campus.textContent = universitySelect.value;
+
+        const track = document.createElement("span");
+        track.className = "q10-track";
+        track.setAttribute("aria-hidden", "true");
+        const bar = document.createElement("span");
+        bar.className = "q10-bar";
+        bar.style.width = `${maximumDistance > 0 ? medianDistance / maximumDistance * 100 : 0}%`;
+        track.append(bar);
+
+        const value = document.createElement("span");
+        value.className = "q10-value";
+        value.textContent = distanceText;
+        item.append(campus, track, value);
+        chart.append(item);
+      }
+
+      universitySelect.addEventListener("change", updateQ10);
+      budgetInput.addEventListener("input", updateQ10);
+      bedroomsInput.addEventListener("input", updateQ10);
+      updateQ10();
+    }
+
     function showResults(cities) {
       const validSales = cities
         .filter(city => city.validPrices.length)
@@ -1909,12 +2146,14 @@
         const priceIndex = headers.indexOf("sale_price");
         const taxIndex = headers.indexOf("tax_annual_amount");
         const universityIndex = headers.indexOf("university");
+        const distanceIndex = headers.indexOf("miles_to_campus");
         const saleDateIndex = headers.indexOf("sale_date");
         const listDateIndex = headers.indexOf("list_date");
         const contractDateIndex = headers.indexOf("contract_date");
         const bedsIndex = headers.indexOf("beds");
         const listingIdIndex = headers.indexOf("listing_id");
         if (cityIndex < 0 || stateIndex < 0 || priceIndex < 0 || taxIndex < 0 || universityIndex < 0
+          || distanceIndex < 0
           || saleDateIndex < 0 || listDateIndex < 0 || contractDateIndex < 0
           || bedsIndex < 0 || listingIdIndex < 0) {
           throw new Error("The sales data is missing a required column.");
@@ -1926,6 +2165,7 @@
         const q8Sales = [];
         const q9Cities = new Set();
         const q9Sales = [];
+        const q10Sales = [];
         for (const [index, sale] of rows.entries()) {
           const name = sale[cityIndex]?.trim();
           const state = sale[stateIndex]?.trim();
@@ -1976,6 +2216,15 @@
               q6TotalSalePrice: 0
             });
           }
+          const distanceText = sale[distanceIndex]?.trim();
+          const milesToCampus = distanceText ? Number(distanceText) : Number.NaN;
+          q10Sales.push({
+            listingId,
+            university,
+            salePrice: price,
+            bedrooms,
+            milesToCampus
+          });
           const taxText = sale[taxIndex]?.trim();
           const annualTax = taxText ? Number(taxText) : Number.NaN;
           if (price >= 10000 && price <= 5000000
@@ -2021,6 +2270,7 @@
         ])));
         showQ8(q8Sales);
         showQ9(q9Cities, q9Sales);
+        showQ10(q10Sales, [...salesByUniversity.keys()]);
         showResults([...salesByCity.values()]);
       } catch (error) {
         status.textContent = `Sale prices could not be displayed: ${error.message}`;
