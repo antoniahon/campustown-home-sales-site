@@ -1559,7 +1559,8 @@
         if (sale.salePrice < Math.max(10000, filters.minimumPrice)
           || sale.salePrice > Math.min(5000000, filters.maximumPrice)) return false;
         if (filters.location?.type === "campus" && sale.university !== filters.location.value) return false;
-        if (filters.location?.type === "city" && sale.city !== filters.location.value) return false;
+        if (filters.location?.type === "city"
+          && (sale.city !== filters.location.city || sale.state !== filters.location.state)) return false;
         if (filters.year !== null && sale.saleYear !== filters.year) return false;
         if (filters.bedrooms !== null && sale.bedrooms !== filters.bedrooms) return false;
         return true;
@@ -1579,8 +1580,11 @@
       const locationFilters = new Map();
       const universities = [...new Set(sales.map(sale => sale.university))]
         .sort((a, b) => a.localeCompare(b));
-      const cities = [...new Set(sales.map(sale => sale.city))]
-        .sort((a, b) => a.localeCompare(b));
+      const cities = [...new Map(sales.map(sale => [
+        `${sale.city}, ${sale.state}`,
+        { city: sale.city, state: sale.state }
+      ])).values()]
+        .sort((a, b) => `${a.city}, ${a.state}`.localeCompare(`${b.city}, ${b.state}`));
       const campusGroup = document.createElement("optgroup");
       campusGroup.label = "Campus areas";
       for (const [index, university] of universities.entries()) {
@@ -1593,13 +1597,13 @@
       }
       const cityGroup = document.createElement("optgroup");
       cityGroup.label = "Cities";
-      for (const [index, city] of cities.entries()) {
+      for (const [index, { city, state }] of cities.entries()) {
         const key = `city-${index}`;
         const option = document.createElement("option");
         option.value = key;
-        option.textContent = city;
+        option.textContent = `${city}, ${state}`;
         cityGroup.append(option);
-        locationFilters.set(key, { type: "city", value: city });
+        locationFilters.set(key, { type: "city", city, state });
       }
       locationSelect.append(campusGroup, cityGroup);
 
@@ -2657,7 +2661,8 @@
           }
           const saleDateParts = saleDate ? getValidSaleDateParts(saleDate) : null;
           dashboardSales.push({
-            city,
+            city: name,
+            state,
             university,
             saleYear: saleDateParts?.year ?? null,
             salePrice: price,
