@@ -801,6 +801,68 @@
       margin: 0;
       color: var(--muted);
     }
+    .insights-subsection {
+      margin-top: 2rem;
+    }
+    .insights-subsection h3 {
+      margin: 0 0 0.75rem;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+    .p1-chart {
+      display: grid;
+      gap: 0.55rem;
+    }
+    .p1-chart-header,
+    .p1-chart-row {
+      display: grid;
+      grid-template-columns: minmax(9rem, 12rem) minmax(8rem, 1fr) 4rem;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .p1-chart-header {
+      color: var(--caption);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .p1-chart-header span:nth-child(2),
+    .p1-chart-row .p1-track {
+      margin: 0;
+    }
+    .p1-chart-header span:last-child,
+    .p1-chart-row .p1-value {
+      text-align: right;
+    }
+    .p1-city {
+      color: var(--note-text);
+      font-size: 0.9rem;
+    }
+    .p1-track {
+      height: 0.75rem;
+      overflow: hidden;
+      border-radius: 99px;
+      background: var(--track);
+    }
+    .p1-bar {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--bar-highlight);
+    }
+    .p1-value {
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .p1-axis {
+      display: flex;
+      justify-content: space-between;
+      margin: 0.25rem 4.8rem 0 13rem;
+      color: var(--caption);
+      font-size: 0.7rem;
+      font-variant-numeric: tabular-nums;
+    }
     .table-wrap {
       overflow-x: auto;
       margin-top: 1rem;
@@ -901,6 +963,18 @@
       .q10-chart-header, .q10-row {
         grid-template-columns: minmax(7rem, 1fr) minmax(2rem, 1fr) minmax(6rem, auto);
         gap: 0.4rem;
+      }
+      .p1-chart-header,
+      .p1-chart-row {
+        grid-template-columns: minmax(7.5rem, 9rem) minmax(4rem, 1fr) 3.25rem;
+        gap: 0.45rem;
+      }
+      .p1-chart-header { font-size: 0.65rem; }
+      .p1-city { font-size: 0.75rem; }
+      .p1-value { font-size: 0.7rem; }
+      .p1-axis {
+        margin: 0.25rem 3.7rem 0 9.5rem;
+        font-size: 0.65rem;
       }
       .q10-chart-header { display: none; }
       .q10-row {
@@ -1158,6 +1232,81 @@
           </div>
           <p id="q10-chart-empty" class="q10-empty" hidden>No chart is available because there are no qualifying sales.</p>
         </figure>
+      </section>
+      <section aria-labelledby="insights-title">
+        <p class="eyebrow">Project insights</p>
+        <h2 id="insights-title">Insights</h2>
+
+        <div class="insights-subsection">
+          <h3>P1. Data quality</h3>
+          <p class="answer">One data-quality issue that stood out to me was the number of missing listing and contract dates. These two dates are necessary to calculate days on market, which measures how long a home was listed before a buyer's offer was accepted. Although the dataset contains 35,442 sales, only 28,042 (79.1%) have both dates available. This means that roughly one in five sales cannot be included in a days-on-market calculation.</p>
+          <p class="answer">The missing values also vary by location, meaning some cities have less complete information than others.</p>
+          <p class="answer">This matters because the missing dates are not necessarily random. Some homes were sold off-market or were new construction, so the homes represented in a days-on-market analysis may not reflect every type of sale in a city.</p>
+          <p class="answer">I also learned why it is important to use the correct dates. The dataset's median time from listing to contract is 11 days, while the median time from listing to closing is about 50 days. Using <code>sale_date - list_date</code> would include the time needed to close the sale, overstating how long a home was on the market. Treating missing dates as zero would be equally misleading because it would make homes with unknown listing timelines appear to have sold immediately.</p>
+          <p class="answer">For Q5 and Q8, I used only records with both valid dates rather than treating missing values as zero. This makes the calculations more meaningful, although the results describe homes with usable date records rather than every sale.</p>
+          <p class="answer">Within the $10,000–$5,000,000 price range used by Q5 and Q8's default settings, 35,371 sales qualify. Of these, 28,028 (79.2%) have both valid dates; 7,343 (20.8%) are excluded because at least one date is missing. The median listing-to-contract time among those 28,028 records is 11 days. Since the excluded sales have no observed listing-to-contract interval, a before-and-after median for all qualifying sales cannot be calculated without imputing values. The results therefore describe 79.2% of in-range sales, and the share missing listing dates varies by city from 5.0% to 38.0%.</p>
+
+          <figure aria-labelledby="p1-chart-caption">
+            <figcaption id="p1-chart-caption">Percentage of sales missing a listing date by city</figcaption>
+            <div class="p1-chart" role="img" aria-label="Percentage of sales missing a listing date: Pittsboro, NC 38.0%; State College, PA 31.8%; Carrboro, NC 27.9%; Charlottesville, VA 25.4%; Urbana, IL 22.0%; West Lafayette, IN 8.5%; Lafayette, IN 5.0%">
+              <div class="p1-chart-header" aria-hidden="true">
+                <span>City</span>
+                <span>Percentage of sales missing a listing date</span>
+                <span>Percent</span>
+              </div>
+              <div class="p1-chart-row">
+                <span class="p1-city">Pittsboro, NC</span>
+                <span class="p1-track"><span class="p1-bar" style="width:95%"></span></span>
+                <span class="p1-value">38.0%</span>
+              </div>
+              <div class="p1-chart-row">
+                <span class="p1-city">State College, PA</span>
+                <span class="p1-track"><span class="p1-bar" style="width:79.5%"></span></span>
+                <span class="p1-value">31.8%</span>
+              </div>
+              <div class="p1-chart-row">
+                <span class="p1-city">Carrboro, NC</span>
+                <span class="p1-track"><span class="p1-bar" style="width:69.75%"></span></span>
+                <span class="p1-value">27.9%</span>
+              </div>
+              <div class="p1-chart-row">
+                <span class="p1-city">Charlottesville, VA</span>
+                <span class="p1-track"><span class="p1-bar" style="width:63.5%"></span></span>
+                <span class="p1-value">25.4%</span>
+              </div>
+              <div class="p1-chart-row">
+                <span class="p1-city">Urbana, IL</span>
+                <span class="p1-track"><span class="p1-bar" style="width:55%"></span></span>
+                <span class="p1-value">22.0%</span>
+              </div>
+              <div class="p1-chart-row">
+                <span class="p1-city">West Lafayette, IN</span>
+                <span class="p1-track"><span class="p1-bar" style="width:21.25%"></span></span>
+                <span class="p1-value">8.5%</span>
+              </div>
+              <div class="p1-chart-row">
+                <span class="p1-city">Lafayette, IN</span>
+                <span class="p1-track"><span class="p1-bar" style="width:12.5%"></span></span>
+                <span class="p1-value">5.0%</span>
+              </div>
+              <div class="p1-axis" aria-hidden="true">
+                <span>0%</span>
+                <span>10%</span>
+                <span>20%</span>
+                <span>30%</span>
+                <span>40%</span>
+              </div>
+            </div>
+          </figure>
+        </div>
+
+        <div class="insights-subsection">
+          <h3>P2. Working with a coding agent</h3>
+          <p class="answer">Using a coding agent for this project was different from doing the analysis entirely in pandas or SQL in a Jupyter notebook. Normally, I would write code to clean, filter, group, and analyze the dataset, then create visualizations separately. With GitHub Copilot, I could describe the question I wanted to answer and have it help build both the analysis and the interactive website.</p>
+          <p class="answer">One thing that made the process faster was working through one question at a time in separate Copilot sessions. Instead of having to build every chart, calculation, and interactive control from scratch, I could explain the assignment requirements and have the agent implement the corresponding HTML, CSS, and JavaScript. This was especially helpful for questions that required visitors to change filters and immediately see updated results.</p>
+          <p class="answer">However, I learned that using an agent did not mean I could skip understanding the analysis. I still needed to review its proposed approach, check the calculations against the assignment instructions, inspect the results on the live website, and review each pull request before merging it myself. A result looking correct visually did not automatically mean the underlying calculation was correct.</p>
+          <p class="answer">Overall, I preferred using a coding agent for this project because it helped me connect data analysis with building a functional website. However, I would still want to use pandas or SQL independently when I need to investigate data more deeply or verify a result. The experience showed me that the agent can speed up implementation, but my own judgment is still essential.</p>
+        </div>
       </section>
     </div>
     <footer>
