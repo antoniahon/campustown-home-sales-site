@@ -1951,35 +1951,38 @@
       }
       const campuses = [...salesByUniversity.values()]
         .map(campus => {
-          if (!campus.daysOnMarket.length) {
-            throw new Error(`${campus.university} has no valid-price sales with both dates.`);
-          }
           return {
             university: campus.university,
-            median: median(campus.daysOnMarket)
+            median: campus.daysOnMarket.length ? median(campus.daysOnMarket) : null
           };
         })
-        .sort((a, b) => b.median - a.median || a.university.localeCompare(b.university));
-      const highestMedian = campuses[0].median;
-      const lowestMedian = campuses[campuses.length - 1].median;
-      const slowest = campuses.filter(campus => campus.median === highestMedian);
-      const fastest = campuses.filter(campus => campus.median === lowestMedian);
+        .sort((a, b) => {
+          if (a.median === null) return b.median === null ? a.university.localeCompare(b.university) : 1;
+          if (b.median === null) return -1;
+          return b.median - a.median || a.university.localeCompare(b.university);
+        });
+      const eligibleCampuses = campuses.filter(campus => campus.median !== null);
+      const highestMedian = eligibleCampuses.length ? eligibleCampuses[0].median : null;
+      const lowestMedian = eligibleCampuses.length ? eligibleCampuses[eligibleCampuses.length - 1].median : null;
+      const slowest = eligibleCampuses.filter(campus => campus.median === highestMedian);
+      const fastest = eligibleCampuses.filter(campus => campus.median === lowestMedian);
       const allMedians = campuses
-        .map(campus => `${campus.university}: ${formatDays(campus.median)}`)
+        .map(campus => `${campus.university}: ${campus.median === null ? "No qualifying sales" : formatDays(campus.median)}`)
         .join("; ");
 
-      document.querySelector("#q5-answer").textContent =
-        `Median days on market by campus area: ${allMedians}.\n\nSlowest: ${slowest.map(campus => campus.university).join(", ")} (${formatDays(highestMedian)}).\n\nFastest: ${fastest.map(campus => campus.university).join(", ")} (${formatDays(lowestMedian)}).`;
+      document.querySelector("#q5-answer").textContent = eligibleCampuses.length
+        ? `Median days on market by campus area: ${allMedians}.\n\nSlowest: ${slowest.map(campus => campus.university).join(", ")} (${formatDays(highestMedian)}).\n\nFastest: ${fastest.map(campus => campus.university).join(", ")} (${formatDays(lowestMedian)}).`
+        : `No campus areas have qualifying sales with both valid dates. ${allMedians}.`;
 
-      const maximumMedian = Math.max(...campuses.map(campus => campus.median));
+      const maximumMedian = Math.max(...eligibleCampuses.map(campus => campus.median), 0);
       const chart = document.querySelector("#q5-chart");
       for (const campus of campuses) {
-        const isSlowest = campus.median === highestMedian;
-        const isFastest = campus.median === lowestMedian;
+        const isSlowest = campus.median !== null && campus.median === highestMedian;
+        const isFastest = campus.median !== null && campus.median === lowestMedian;
         const item = document.createElement("li");
         item.className = `q5-row${isSlowest ? " slowest" : ""}${isFastest ? " fastest" : ""}`;
         item.setAttribute("aria-label",
-          `${campus.university}: median ${formatDays(campus.median)}${isSlowest ? "; slowest" : ""}${isFastest ? "; fastest" : ""}`);
+          `${campus.university}: ${campus.median === null ? "no qualifying sales" : `median ${formatDays(campus.median)}`}${isSlowest ? "; slowest" : ""}${isFastest ? "; fastest" : ""}`);
 
         const name = document.createElement("span");
         name.className = "q5-campus";
@@ -1998,12 +2001,12 @@
         track.setAttribute("aria-hidden", "true");
         const bar = document.createElement("span");
         bar.className = "q5-bar";
-        bar.style.width = `${campus.median / maximumMedian * 100}%`;
+        bar.style.width = `${campus.median !== null && maximumMedian > 0 ? campus.median / maximumMedian * 100 : 0}%`;
         track.append(bar);
 
         const label = document.createElement("span");
         label.className = "q5-value";
-        label.textContent = formatDays(campus.median);
+        label.textContent = campus.median === null ? "No data" : formatDays(campus.median);
         item.append(name, track, label);
         chart.append(item);
       }
@@ -2676,9 +2679,9 @@
               month: saleDateParts.month
             });
           }
-          if ((saleDate?.startsWith("2024-") || saleDate?.startsWith("2025-"))
+          if ((saleDateParts?.year === 2024 || saleDateParts?.year === 2025)
             && price >= 10000 && price <= 5000000) {
-            salesByUniversity.get(university).pricesByYear[saleDate.slice(0, 4)].push(price);
+            salesByUniversity.get(university).pricesByYear[String(saleDateParts.year)].push(price);
           }
           const rowNumber = index + 2;
           const listDate = parseISODate(sale[listDateIndex]?.trim(), rowNumber, "list_date");
