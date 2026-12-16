@@ -4,31 +4,44 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A data-driven report on home sale prices across college towns.">
-  <title>Home sale prices in college towns</title>
+  <title>College Town Home Sales | Housing Market Insights</title>
   <link rel="icon" href="data:,">
   <style>
+    @font-face {
+      font-family: Inter;
+      src: url("fonts/Inter-Variable.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+    }
     :root {
       color-scheme: light;
-      font-family: system-ui, sans-serif;
-      --page-bg: #f3f5f0;
-      --text: #17251f;
-      --eyebrow: #436b54;
-      --muted: #4b5c53;
-      --note-bg: #e6ece4;
-      --note-border: #6f9578;
-      --note-text: #31483a;
-      --surface: #fff;
-      --border: #dce2da;
-      --shadow: rgb(23 37 31 / 5%);
-      --caption: #526259;
-      --track: #edf0eb;
-      --bar: #5b8064;
-      --bar-highlight: #244b34;
-      --rank-all: #315f85;
-      --rank-valid: #a44c34;
-      --rank-line: #87958a;
-      --row-border: #edf0eb;
-      --footer: #657269;
+      font-family: Inter, system-ui, sans-serif;
+      --page-bg: #f5f7f1;
+      --surface: #fffef9;
+      --surface-muted: #edf2e8;
+      --text: #26372d;
+      --eyebrow: #54765b;
+      --muted: #5f6e63;
+      --note-bg: #e9f0e5;
+      --note-border: #91aa84;
+      --note-text: #405646;
+      --border: #dbe3d7;
+      --shadow: rgb(39 58 43 / 7%);
+      --caption: #68766b;
+      --track: #e8eee5;
+      --bar: #a1b6a0;
+      --bar-highlight: #56805b;
+      --accent: #365f3c;
+      --accent-soft: #dce9d8;
+      --contrast: #945654;
+      --contrast-soft: #f4e7e4;
+      --rank-all: #829b86;
+      --rank-valid: #4f7657;
+      --rank-line: #a2afa1;
+      --row-border: #e7ece3;
+      --footer: #68766b;
+      --focus: #6e956e;
       color: var(--text);
       background: var(--page-bg);
       font-synthesis: none;
@@ -36,25 +49,31 @@
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --page-bg: #111a15;
-      --text: #eef4ef;
-      --eyebrow: #a4d6ae;
-      --muted: #b2c1b7;
-      --note-bg: #1d2b22;
-      --note-border: #82b68b;
-      --note-text: #d5e5d7;
-      --surface: #1a251e;
-      --border: #38483d;
-      --shadow: rgb(0 0 0 / 25%);
-      --caption: #bfcdc2;
-      --track: #354238;
-      --bar: #8ebf96;
-      --bar-highlight: #b2e0b8;
-      --rank-all: #8ec7f2;
-      --rank-valid: #f0a28e;
-      --rank-line: #87958a;
-      --row-border: #354238;
-      --footer: #a3b2a7;
+      --page-bg: #15221b;
+      --surface: #1c2b22;
+      --surface-muted: #213329;
+      --text: #edf4ed;
+      --eyebrow: #b4d2ae;
+      --muted: #b9c9b9;
+      --note-bg: #283b2e;
+      --note-border: #789c78;
+      --note-text: #dce9dc;
+      --border: #3b5040;
+      --shadow: rgb(0 0 0 / 24%);
+      --caption: #b1c2b2;
+      --track: #324639;
+      --bar: #78917a;
+      --bar-highlight: #9fc59a;
+      --accent: #c5dfbf;
+      --accent-soft: #304735;
+      --contrast: #e1a09a;
+      --contrast-soft: #4a3332;
+      --rank-all: #a3b6a0;
+      --rank-valid: #83bd89;
+      --rank-line: #718574;
+      --row-border: #34483a;
+      --footer: #a8b9aa;
+      --focus: #b4d2ae;
       color: var(--text);
       background: var(--page-bg);
     }
@@ -66,9 +85,9 @@
       background: var(--page-bg);
     }
     main {
-      width: min(100% - 2rem, 68rem);
+      width: min(100% - 2rem, 72rem);
       margin: 0 auto;
-      padding: 4rem 0 3rem;
+      padding: clamp(2.5rem, 6vw, 4.5rem) 0 3.5rem;
     }
     .page-header {
       display: flex;
@@ -96,10 +115,16 @@
       font-size: 0.85rem;
       font-weight: 650;
       cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
     }
     .theme-toggle:focus-visible {
-      outline: 3px solid var(--eyebrow);
+      outline: 3px solid var(--focus);
       outline-offset: 3px;
+    }
+    .theme-toggle:hover,
+    .dashboard-reset:hover {
+      border-color: var(--focus);
+      background: var(--surface-muted);
     }
     h1 {
       max-width: 16ch;
@@ -154,9 +179,14 @@
     }
     .dashboard-control select:focus-visible,
     .dashboard-control input:focus-visible,
-    .dashboard-reset:focus-visible {
-      outline: 3px solid var(--eyebrow);
-      outline-offset: 3px;
+    .dashboard-reset:focus-visible,
+    .q7-control select:focus-visible,
+    .q8-control input:focus-visible,
+    .q9-control select:focus-visible,
+    .q10-control select:focus-visible,
+    .q10-control input:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
     }
     .dashboard-price-range {
       display: grid;
@@ -177,9 +207,9 @@
     .dashboard-metric {
       min-width: 0;
       margin: 0;
-      padding: 1rem 1.1rem;
+      padding: 1.1rem 1.2rem;
       border: 1px solid var(--border);
-      border-radius: 0.75rem;
+      border-radius: 0.9rem;
       background: var(--surface);
       box-shadow: 0 0.5rem 1.5rem var(--shadow);
     }
@@ -211,6 +241,19 @@
     section {
       margin: 0 0 3.5rem;
     }
+    #report > section {
+      margin-bottom: 4rem;
+    }
+    #report > section + section {
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+    }
+    #report > section:first-child {
+      padding: clamp(1.25rem, 3vw, 2rem);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      background: var(--surface-muted);
+    }
     h2 {
       margin: 0;
       font-size: clamp(1.5rem, 4vw, 2rem);
@@ -223,11 +266,31 @@
       color: var(--note-text);
       font-size: 1.05rem;
     }
+    .answer.highlighted,
+    .answer.negative {
+      padding: 0.75rem 1rem;
+      border-left: 3px solid var(--bar-highlight);
+      border-radius: 0 0.5rem 0.5rem 0;
+      background: var(--note-bg);
+      color: var(--accent);
+    }
+    .answer.negative {
+      border-color: var(--contrast);
+      background: var(--contrast-soft);
+      color: var(--contrast);
+    }
+    #q1-answer,
+    #q2-answer {
+      padding: 0.75rem 1rem;
+      border-left: 3px solid var(--bar-highlight);
+      border-radius: 0 0.5rem 0.5rem 0;
+      background: var(--note-bg);
+    }
     figure {
       margin: 0;
-      padding: 1.25rem;
+      padding: clamp(1rem, 2.5vw, 1.5rem);
       border: 1px solid var(--border);
-      border-radius: 0.75rem;
+      border-radius: 0.9rem;
       background: var(--surface);
       box-shadow: 0 0.5rem 1.5rem var(--shadow);
     }
@@ -253,7 +316,7 @@
       font-size: 0.9rem;
     }
     .bar-city { color: var(--note-text); }
-    .bar-row:first-child .bar-city { font-weight: 750; }
+    .bar-row.highlighted .bar-city { color: var(--accent); font-weight: 750; }
     .bar-track {
       height: 0.75rem;
       overflow: hidden;
@@ -267,7 +330,7 @@
       border-radius: inherit;
       background: var(--bar);
     }
-    .bar-row:first-child .bar { background: var(--bar-highlight); }
+    .bar-row.highlighted .bar { background: var(--bar-highlight); }
     .bar-value {
       text-align: right;
       font-variant-numeric: tabular-nums;
@@ -393,7 +456,9 @@
       border-radius: inherit;
       background: var(--bar);
     }
-    .q4-series:nth-child(2) .q4-bar { background: var(--bar-highlight); }
+    .q4-series:nth-child(2) .q4-bar { background: var(--rank-valid); }
+    .q4-row.highlighted .q4-campus { color: var(--accent); font-weight: 750; }
+    .q4-row.highlighted .q4-series:nth-child(2) .q4-bar { background: var(--bar-highlight); }
     .q4-value {
       text-align: right;
       font-size: 0.8rem;
@@ -453,8 +518,10 @@
       border-radius: inherit;
       background: var(--bar);
     }
-    .q5-row.slowest .q5-bar { background: var(--bar-highlight); }
-    .q5-row.fastest .q5-bar { background: var(--rank-valid); }
+    .q5-row.slowest .q5-bar { background: var(--contrast); }
+    .q5-row.fastest .q5-bar { background: var(--bar-highlight); }
+    .q5-row.fastest .q5-badge { color: var(--accent); background: var(--accent-soft); }
+    .q5-row.slowest .q5-badge { color: var(--contrast); background: var(--contrast-soft); }
     .q5-value {
       text-align: right;
       font-size: 0.8rem;
@@ -520,8 +587,10 @@
       border-radius: inherit;
       background: var(--bar);
     }
-    .q6-row.highest .q6-bar { background: var(--bar-highlight); }
-    .q6-row.lowest .q6-bar { background: var(--rank-valid); }
+    .q6-row.highest .q6-bar { background: var(--contrast); }
+    .q6-row.lowest .q6-bar { background: var(--bar-highlight); }
+    .q6-row.highest .q6-badge { color: var(--contrast); background: var(--contrast-soft); }
+    .q6-row.lowest .q6-badge { color: var(--accent); background: var(--accent-soft); }
     .q6-value {
       text-align: right;
       font-size: 0.8rem;
@@ -612,6 +681,7 @@
       background: var(--bar);
     }
     .q7-row.lowest .q7-bar { background: var(--bar-highlight); }
+    .q7-row.lowest .q7-badge { color: var(--accent); background: var(--accent-soft); }
     .q7-value {
       text-align: right;
       font-size: 0.8rem;
@@ -709,6 +779,7 @@
       background: var(--bar);
     }
     .q8-row.shortest .q8-bar { background: var(--bar-highlight); }
+    .q8-row.shortest .q8-badge { color: var(--accent); background: var(--accent-soft); }
     .q8-value {
       text-align: right;
       font-size: 0.8rem;
@@ -888,6 +959,22 @@
       margin: 0;
       color: var(--muted);
     }
+    #status,
+    .empty-state {
+      padding: 0.8rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      color: var(--muted);
+      background: var(--surface-muted);
+    }
+    #status {
+      margin: 1.5rem 0;
+      font-weight: 600;
+    }
+    .empty-state {
+      color: var(--note-text);
+      border-color: var(--note-border);
+    }
     .insights-subsection {
       margin-top: 2rem;
     }
@@ -898,11 +985,13 @@
     }
     .p1-chart {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 0.55rem;
     }
     .p1-chart-header,
     .p1-chart-row {
       display: grid;
+      min-width: 0;
       grid-template-columns: minmax(9rem, 12rem) minmax(8rem, 1fr) 4rem;
       align-items: center;
       gap: 0.8rem;
@@ -912,6 +1001,7 @@
       font-size: 0.75rem;
       font-weight: 700;
     }
+    .p1-chart-row { position: relative; }
     .p1-chart-header span:nth-child(2),
     .p1-chart-row .p1-track {
       margin: 0;
@@ -954,7 +1044,7 @@
       overflow-x: auto;
       margin-top: 1rem;
       border: 1px solid var(--border);
-      border-radius: 0.75rem;
+      border-radius: 0.9rem;
       background: var(--surface);
       box-shadow: 0 0.5rem 1.5rem var(--shadow);
     }
@@ -970,8 +1060,41 @@
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
+      background: var(--surface-muted);
     }
     tbody tr { border-top: 1px solid var(--row-border); }
+    tbody tr.highlighted {
+      background: var(--accent-soft);
+    }
+    tbody tr.negative {
+      background: var(--contrast-soft);
+    }
+    tbody tr.highlighted td:first-child,
+    tbody tr.highlighted td:last-child,
+    tbody tr.negative td:first-child,
+    tbody tr.negative td:last-child {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    tbody tr.negative td:first-child,
+    tbody tr.negative td:last-child {
+      color: var(--contrast);
+    }
+    .q6-results li.highlighted {
+      color: var(--contrast);
+      font-weight: 650;
+    }
+    .q6-results li.lowlight,
+    .q7-results li.highlighted,
+    .q8-results li.highlighted {
+      color: var(--accent);
+      font-weight: 650;
+    }
+    .q7-results li:not(.highlighted),
+    .q8-results li:not(.highlighted),
+    .q6-results li:not(.highlighted):not(.lowlight) {
+      color: var(--muted);
+    }
     td:not(:first-child), th:not(:first-child) {
       text-align: right;
       font-variant-numeric: tabular-nums;
@@ -984,8 +1107,78 @@
       font-size: 0.85rem;
     }
     footer p { margin: 0.4rem 0; }
+    .chart-tooltip-target {
+      position: relative;
+      border-radius: 0.35rem;
+    }
+    .chart-tooltip-target:hover::after,
+    .chart-tooltip-target:focus-visible::after,
+    .p1-chart-row[data-tooltip]:hover::after {
+      position: absolute;
+      z-index: 5;
+      bottom: calc(100% + 0.35rem);
+      right: 0;
+      width: max-content;
+      max-width: min(18rem, calc(100vw - 3rem));
+      padding: 0.45rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      color: var(--text);
+      background: var(--surface);
+      box-shadow: 0 0.45rem 1.2rem var(--shadow);
+      content: attr(data-tooltip);
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.35;
+      white-space: normal;
+      pointer-events: none;
+    }
+    .chart-tooltip-target:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .chart-tooltip-target:first-child:hover::after,
+    .chart-tooltip-target:first-child:focus-visible::after,
+    .p1-chart-row:first-child[data-tooltip]:hover::after {
+      top: calc(100% + 0.35rem);
+      bottom: auto;
+    }
+    .dashboard-control button:disabled,
+    .dashboard-control input:disabled,
+    .dashboard-control select:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    button,
+    input,
+    select {
+      accent-color: var(--bar-highlight);
+    }
+    select,
+    input,
+    button {
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+    select:hover,
+    input:hover {
+      border-color: var(--focus);
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    @media (max-width: 56rem) {
+      .dashboard-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     @media (max-width: 42rem) {
-      main { padding-top: 2.5rem; }
+      main { width: min(100% - 1.25rem, 72rem); padding-top: 1.75rem; }
+      .page-header { align-items: flex-start; }
+      .theme-toggle { padding: 0.45rem 0.65rem; font-size: 0.78rem; }
+      h1 { font-size: clamp(2.15rem, 12vw, 3.4rem); }
+      .intro { font-size: 1rem; }
+      #report > section { margin-bottom: 3rem; }
+      #report > section + section { padding-top: 1.5rem; }
+      #report > section:first-child { padding: 1rem; }
       figure { padding: 1rem 0.75rem; }
       .dashboard-controls { grid-template-columns: minmax(0, 1fr); }
       .dashboard-metrics { gap: 0.65rem; }
@@ -1056,15 +1249,16 @@
       }
       .p1-chart-header,
       .p1-chart-row {
-        grid-template-columns: minmax(7.5rem, 9rem) minmax(4rem, 1fr) 3.25rem;
-        gap: 0.45rem;
+        grid-template-columns: minmax(5.5rem, 7rem) minmax(0, 1fr) 2.75rem;
+        gap: 0.35rem;
       }
       .p1-chart-header { font-size: 0.65rem; }
       .p1-city { font-size: 0.75rem; }
       .p1-value { font-size: 0.7rem; }
       .p1-axis {
-        margin: 0.25rem 3.7rem 0 9.5rem;
-        font-size: 0.65rem;
+        margin: 0.25rem 3.1rem 0 7.4rem;
+        gap: 0.2rem;
+        font-size: 0.6rem;
       }
       .q10-chart-header { display: none; }
       .q10-row {
@@ -1100,7 +1294,7 @@
           <label class="dashboard-control" for="dashboard-location">
             Campus / City
             <select id="dashboard-location">
-              <option value="">All campus areas and cities</option>
+              <option value="">All locations</option>
             </select>
           </label>
           <label class="dashboard-control" for="dashboard-year">
@@ -1136,7 +1330,7 @@
             <output id="dashboard-median" aria-live="polite">—</output>
           </p>
         </div>
-        <p id="dashboard-empty" class="dashboard-filter-note" role="status" aria-live="polite" hidden></p>
+        <p id="dashboard-empty" class="dashboard-filter-note empty-state" role="status" aria-live="polite" hidden></p>
         <button id="dashboard-reset" class="dashboard-reset" type="button">Reset filters</button>
       </section>
       <section aria-labelledby="q1-title">
@@ -1367,7 +1561,7 @@
             <span>0 miles</span>
             <span id="q10-scale-maximum"></span>
           </div>
-          <p id="q10-chart-empty" class="q10-empty" hidden>No chart is available because there are no qualifying sales.</p>
+          <p id="q10-chart-empty" class="q10-empty empty-state" hidden>No chart is available because there are no qualifying sales.</p>
         </figure>
       </section>
       <section aria-labelledby="insights-title">
@@ -1391,37 +1585,37 @@
                 <span>Percentage of sales missing a listing date</span>
                 <span>Percent</span>
               </div>
-              <div class="p1-chart-row">
+              <div class="p1-chart-row" data-tooltip="Pittsboro, NC · 38.0% of sales missing a listing date">
                 <span class="p1-city">Pittsboro, NC</span>
                 <span class="p1-track"><span class="p1-bar" style="width:95%"></span></span>
                 <span class="p1-value">38.0%</span>
               </div>
-              <div class="p1-chart-row">
+              <div class="p1-chart-row" data-tooltip="State College, PA · 31.8% of sales missing a listing date">
                 <span class="p1-city">State College, PA</span>
                 <span class="p1-track"><span class="p1-bar" style="width:79.5%"></span></span>
                 <span class="p1-value">31.8%</span>
               </div>
-              <div class="p1-chart-row">
+              <div class="p1-chart-row" data-tooltip="Carrboro, NC · 27.9% of sales missing a listing date">
                 <span class="p1-city">Carrboro, NC</span>
                 <span class="p1-track"><span class="p1-bar" style="width:69.75%"></span></span>
                 <span class="p1-value">27.9%</span>
               </div>
-              <div class="p1-chart-row">
+              <div class="p1-chart-row" data-tooltip="Charlottesville, VA · 25.4% of sales missing a listing date">
                 <span class="p1-city">Charlottesville, VA</span>
                 <span class="p1-track"><span class="p1-bar" style="width:63.5%"></span></span>
                 <span class="p1-value">25.4%</span>
               </div>
-              <div class="p1-chart-row">
+              <div class="p1-chart-row" data-tooltip="Urbana, IL · 22.0% of sales missing a listing date">
                 <span class="p1-city">Urbana, IL</span>
                 <span class="p1-track"><span class="p1-bar" style="width:55%"></span></span>
                 <span class="p1-value">22.0%</span>
               </div>
-              <div class="p1-chart-row">
+              <div class="p1-chart-row" data-tooltip="West Lafayette, IN · 8.5% of sales missing a listing date">
                 <span class="p1-city">West Lafayette, IN</span>
                 <span class="p1-track"><span class="p1-bar" style="width:21.25%"></span></span>
                 <span class="p1-value">8.5%</span>
               </div>
-              <div class="p1-chart-row">
+              <div class="p1-chart-row" data-tooltip="Lafayette, IN · 5.0% of sales missing a listing date">
                 <span class="p1-city">Lafayette, IN</span>
                 <span class="p1-track"><span class="p1-bar" style="width:12.5%"></span></span>
                 <span class="p1-value">5.0%</span>
@@ -1707,13 +1901,20 @@
       return { year: date.getUTCFullYear(), month: date.getUTCMonth() };
     }
 
-    function addChartRows(chart, entries, valueFor, formatValue) {
+    function setChartTooltip(item, text) {
+      item.classList.add("chart-tooltip-target");
+      item.dataset.tooltip = text;
+      item.tabIndex = 0;
+    }
+
+    function addChartRows(chart, entries, valueFor, formatValue, isHighlighted) {
       const maximum = Math.max(...entries.map(valueFor), 0);
       for (const entry of entries) {
         const value = valueFor(entry);
         const item = document.createElement("li");
-        item.className = "bar-row";
+        item.className = `bar-row${isHighlighted(entry) ? " highlighted" : ""}`;
         item.setAttribute("aria-label", `${entry.city}: ${formatValue(value)}`);
+        setChartTooltip(item, `${entry.city} · ${formatValue(value)}`);
 
         const city = document.createElement("span");
         city.className = "bar-city";
@@ -1786,6 +1987,8 @@
         item.className = "rank-row";
         item.setAttribute("aria-label",
           `${city.city}: all rows rank ${city.allRank}; valid-price-only rank ${city.valid.rank}`);
+        setChartTooltip(item,
+          `${city.city} · all rows rank ${city.allRank}; valid-price-only rank ${city.valid.rank}`);
 
         const name = document.createElement("span");
         name.className = "rank-city";
@@ -1870,9 +2073,11 @@
       document.querySelector("#q4-answer").textContent = largestIncrease
         ? `${largestIncrease.university} had the largest increase: ${percent.format(largestIncrease.change)}%.`
         : "No campus area had a positive percentage change.";
+      document.querySelector("#q4-answer").classList.toggle("highlighted", Boolean(largestIncrease));
       document.querySelector("#q4-decreases").textContent = decreases.length
         ? `Decreases: ${decreases.map(campus => `${campus.university} (${percent.format(campus.change)}%)`).join("; ")}.`
         : "No campus areas had a decrease.";
+      document.querySelector("#q4-decreases").classList.toggle("negative", decreases.length > 0);
       const missingNote = document.querySelector("#q4-missing");
       if (missing.length) {
         missingNote.textContent = `A percentage change is unavailable for ${missing.map(campus => {
@@ -1890,10 +2095,12 @@
       const chart = document.querySelector("#q4-chart");
       for (const campus of campuses) {
         const item = document.createElement("li");
-        item.className = "q4-row";
+        const isLargestIncrease = campus.university === largestIncrease?.university;
+        item.className = `q4-row${isLargestIncrease ? " highlighted" : ""}`;
         const ariaValues = [campus.median2024, campus.median2025]
           .map((value, index) => `${index === 0 ? 2024 : 2025} median ${value === null ? "unavailable" : formatMedian(value)}`);
         item.setAttribute("aria-label", `${campus.university}: ${ariaValues.join("; ")}`);
+        setChartTooltip(item, `${campus.university} · ${ariaValues.join(" · ")}`);
 
         const name = document.createElement("span");
         name.className = "q4-campus";
@@ -1941,6 +2148,8 @@
           cell.textContent = value;
           row.append(cell);
         }
+        if (campus.university === largestIncrease?.university) row.classList.add("highlighted");
+        else if (campus.change !== null && campus.change < 0) row.classList.add("negative");
         body.append(row);
       }
     }
@@ -1983,6 +2192,8 @@
         item.className = `q5-row${isSlowest ? " slowest" : ""}${isFastest ? " fastest" : ""}`;
         item.setAttribute("aria-label",
           `${campus.university}: ${campus.median === null ? "no qualifying sales" : `median ${formatDays(campus.median)}`}${isSlowest ? "; slowest" : ""}${isFastest ? "; fastest" : ""}`);
+        setChartTooltip(item,
+          `${campus.university} · ${campus.median === null ? "No qualifying sales" : `Median ${formatDays(campus.median)}`}`);
 
         const name = document.createElement("span");
         name.className = "q5-campus";
@@ -2052,12 +2263,16 @@
         const isLowest = campus.burden !== null && campus.burden === lowestBurden;
         const item = document.createElement("li");
         item.textContent = `${campus.university}: total annual property tax ${currency.format(campus.totalTax)}; total sale price ${currency.format(campus.totalSalePrice)}; annual property tax burden ${campus.burden === null ? "Not available (no qualifying sales)" : `${taxBurdenPercent.format(campus.burden)}%`}.`;
+        if (isHighest) item.className = "highlighted";
+        else if (isLowest) item.className = "lowlight";
         results.append(item);
 
         const chartItem = document.createElement("li");
         chartItem.className = `q6-row${isHighest ? " highest" : ""}${isLowest ? " lowest" : ""}`;
         chartItem.setAttribute("aria-label",
           `${campus.university}: ${campus.burden === null ? "no qualifying sales" : `${taxBurdenPercent.format(campus.burden)}% annual property tax burden`}${isHighest ? "; highest" : ""}${isLowest ? "; lowest" : ""}`);
+        setChartTooltip(chartItem,
+          `${campus.university} · ${campus.burden === null ? "No qualifying sales" : `${taxBurdenPercent.format(campus.burden)}% annual property tax burden`}`);
 
         const name = document.createElement("span");
         name.className = "q6-campus";
@@ -2117,6 +2332,7 @@
           answer.textContent =
             `No qualifying sales have exactly ${bedrooms} bedrooms, so no lowest-median city can be identified.`;
           const item = document.createElement("li");
+          item.className = "empty-state";
           item.textContent = "No cities have qualifying sales for this bedroom count.";
           results.append(item);
           return;
@@ -2133,6 +2349,7 @@
           const result = document.createElement("li");
           result.textContent =
             `${city.city}: median ${formatMedian(city.median)}; ${number.format(city.prices.length)} qualifying sale${city.prices.length === 1 ? "" : "s"}.`;
+          if (city.median === lowestMedian) result.className = "highlighted";
           results.append(result);
 
           const isLowest = city.median === lowestMedian;
@@ -2140,6 +2357,8 @@
           item.className = `q7-row${isLowest ? " lowest" : ""}`;
           item.setAttribute("aria-label",
             `${city.city}: median ${formatMedian(city.median)}, ${number.format(city.prices.length)} qualifying sale${city.prices.length === 1 ? "" : "s"}${isLowest ? "; lowest median" : ""}`);
+          setChartTooltip(item,
+            `${city.city} · Median ${formatMedian(city.median)} · ${number.format(city.prices.length)} sales${isLowest ? " · Lowest" : ""}`);
 
           const name = document.createElement("span");
           name.className = "q7-city";
@@ -2222,6 +2441,7 @@
           answer.textContent =
             `For selected sale prices from ${formatPriceInput(minimum)} to ${formatPriceInput(maximum)}, no sales with both valid dates met the overall $10,000–$5,000,000 price scope. No city median can be calculated.`;
           const item = document.createElement("li");
+          item.className = "empty-state";
           item.textContent = "No cities have qualifying sales for this selection.";
           results.append(item);
           return;
@@ -2237,6 +2457,7 @@
           const result = document.createElement("li");
           result.textContent =
             `${city.city}: median ${formatDays(city.median)}; ${count} qualifying sale${city.days.length === 1 ? "" : "s"}.`;
+          if (city.median === shortestMedian) result.className = "highlighted";
           results.append(result);
 
           const isShortest = city.median === shortestMedian;
@@ -2244,6 +2465,8 @@
           item.className = `q8-row${isShortest ? " shortest" : ""}`;
           item.setAttribute("aria-label",
             `${city.city}: median ${formatDays(city.median)}, ${count} qualifying sales${isShortest ? "; shortest median" : ""}`);
+          setChartTooltip(item,
+            `${city.city} · Median ${formatDays(city.median)} · ${count} sales${isShortest ? " · Shortest" : ""}`);
 
           const name = document.createElement("span");
           name.className = "q8-city";
@@ -2355,6 +2578,8 @@
           item.className = `q9-row${isHighest ? " highest" : ""}`;
           item.setAttribute("aria-label",
             `${month}: ${number.format(count)} sale${count === 1 ? "" : "s"}${isHighest ? "; tied for most sales" : ""}`);
+          setChartTooltip(item,
+            `${month} · ${number.format(count)} sale${count === 1 ? "" : "s"}${isHighest ? " · Most" : ""}`);
 
           const name = document.createElement("span");
           name.className = "q9-month";
@@ -2461,6 +2686,7 @@
         item.className = "q10-row";
         item.setAttribute("aria-label",
           `${universitySelect.value}: median distance ${distanceText}; ${number.format(count)} qualifying sales`);
+        setChartTooltip(item, `${universitySelect.value} · Median ${distanceText} · ${number.format(count)} sales`);
 
         const campus = document.createElement("span");
         campus.className = "q10-campus";
@@ -2517,18 +2743,21 @@
       const largestGap = allSales[0];
       document.querySelector("#q2-answer").textContent =
         `${largestGap.city} has the largest gap: its mean is ${percent.format(largestGap.gap)}% above its median. Its highest recorded sale, ${currency.format(largestGap.highestSale)}, is an extreme high value that pulls the mean upward.`;
+      document.querySelector("#q2-answer").classList.add("highlighted");
 
       addChartRows(
         document.querySelector("#median-chart"),
         validSales,
         city => city.median,
-        value => formatMedian(value)
+        value => formatMedian(value),
+        city => city.city === highestMedian.city
       );
       addChartRows(
         document.querySelector("#gap-chart"),
         allSales,
         city => city.gap,
-        value => `${percent.format(value)}%`
+        value => `${percent.format(value)}%`,
+        city => city.city === largestGap.city
       );
 
       const body = document.querySelector("#mean-median-table tbody");
@@ -2544,6 +2773,7 @@
           cell.textContent = value;
           row.append(cell);
         }
+        if (city.city === largestGap.city) row.classList.add("highlighted");
         body.append(row);
       }
 
@@ -2705,6 +2935,7 @@
         showQ10(q10Sales, [...salesByUniversity.keys()]);
         showResults([...salesByCity.values()]);
       } catch (error) {
+        status.classList.add("empty-state");
         status.textContent = `Sale prices could not be displayed: ${error.message}`;
       }
     }

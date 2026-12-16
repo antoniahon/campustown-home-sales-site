@@ -6,6 +6,11 @@ This site compares home sale prices across college towns using the College-Town 
 
 https://antoniahon.github.io/campustown-home-sales-site/
 
+## Typography
+
+The site uses the self-hosted Inter variable font from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/inter).
+Inter is licensed under the SIL Open Font License 1.1; the license is included at `fonts/OFL.txt`.
+
 ## Data and calculations
 
 The page calculates results from `data/college_town_home_sales.csv`, grouping each city with its state.
